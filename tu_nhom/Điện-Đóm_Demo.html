@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Điện Đóm – chơi thử 20 level</title>
+<meta name="claude:search" content="Bản chơi thử 20 level của game lắp mạch điện Điện Đóm. Người chơi lắp dây, xoay mảnh, gỡ mảnh bằng kìm, chộp đồ trên băng chuyền rồi bấm Kiểm tra để xem đèn có sáng. Giao diện nền đêm xanh tím với đom đóm vàng, lưới ô vuông và khay đồ bên phải. Giống trò chơi xếp ống nước, puzzle nối mạch.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1b3a;--bg2:#2a2752;--cell:#26244a;--line:#3d3a6e;--ink:#f3eefc;--mut:#b8b2d8;--gold:#ffd23f;--org:#ff7a3d;--wire:#c98b4f;--lit:#ffe25c;--red:#ff5a6e;--ok:#5be39a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 70% -10%,#5b3f7a 0,transparent 55%),linear-gradient(#1d1b3a,#14132b);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,.bt{font-family:"Baloo 2",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 18px 8px;max-width:1240px;margin:auto}
+header h1{margin:0;font-size:34px;line-height:1.05;color:var(--gold);text-shadow:0 0 18px #ffd23f66}
+header p{margin:0;color:var(--mut);font-size:14px;flex:1 1 260px}
+#lvs{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 10px;max-width:1240px;margin:auto}
+#lvs button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-weight:600}
+#lvs button.on{background:var(--gold);color:#241d05;border-color:var(--gold)}
+#lvs button .s{display:block;font-size:9px;line-height:1;color:var(--gold)}
+#lvs button.on .s{color:#5a4300}
+</style>
+<header><h1>Điện Đóm</h1><p>Bản chơi thử 20 level dựng từ file Excel (sao mới): lưới, khay, lỗi cài sẵn và luật lấy đúng theo file. Mọi level đều mở sẵn để test.</p></header>
+<nav id="lvs" aria-label="Chọn level"></nav>
+
+<style>
+main{max-width:1240px;margin:auto;padding:0 18px 30px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#ffffff08;border:1px solid var(--line);border-radius:18px;padding:14px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px}
+.top h2{margin:0;font-size:26px;line-height:1.1;color:var(--gold)}
+.top .chip{font-size:13px;color:var(--mut)}
+#clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut)}
+#clock.big{font-size:22px;color:var(--org);font-weight:600}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:start}
+@media(max-width:520px){.play{grid-template-columns:minmax(0,1fr) 104px}}
+#board{display:grid;gap:3px;margin:auto;width:100%;user-select:none}
+.c{aspect-ratio:1;background:var(--cell);border-radius:6px;border:1px solid var(--line);position:relative;padding:0;display:block}
+.c svg{width:100%;height:100%;display:block}
+.c.x{background:repeating-linear-gradient(45deg,#3a2f4f 0 6px,#2e2541 6px 12px);border-color:#4a3d63;cursor:not-allowed}
+.c.hint{outline:3px solid var(--ok);outline-offset:-2px;animation:pulse .6s ease-in-out 4 alternate}
+@keyframes pulse{to{background:#5be39a33}}
+.c .lb{position:absolute;left:3px;top:1px;font-size:10px;color:#ffffff40}
+.c.fix::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#ffffff50}
+.c.ghost svg{opacity:.55}
+body.kim .c:not(.x){cursor:crosshair}
+.lit .w{stroke:var(--lit);filter:drop-shadow(0 0 4px #ffe25c)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bar button{min-height:44px;padding:0 16px;border-radius:12px;border:0;font-weight:600}
+#check{background:linear-gradient(#ff8a4c,#e85a22);color:#fff;font-size:17px;padding:0 24px}
+#hint,#reset,#schem{background:var(--bg2);border:1px solid var(--line)!important}
+#hint:disabled{opacity:.4;cursor:default}
+#msg{margin-top:10px;min-height:24px;font-size:15px}
+#msg .why{display:block;font-size:12px;color:var(--mut)}
+#msg.bad{color:#ffb3bd}#msg.good{color:var(--ok)}
+.help{font-size:12px;color:var(--mut);margin-top:6px}
+</style>
+<style>
+.tray{background:#14122c;border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.tray h3{margin:0 0 2px;font:600 14px "Baloo 2",sans-serif;color:var(--gold)}
+.it{display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px;text-align:left;min-height:44px;width:100%}
+.it svg{width:38px;height:38px;flex:none}
+.it span{font-size:12px;line-height:1.2}
+.it b{margin-left:auto;font-size:13px;color:var(--gold)}
+.it.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.it.tool{background:#30284f}
+#belt{position:relative;height:330px;overflow:hidden;border-radius:10px;background:repeating-linear-gradient(#1f1c3d 0 18px,#24214a 18px 36px);border:2px solid #4a4580}
+#belt .bi{position:absolute;left:50%;width:62px;height:62px;margin-left:-31px;border-radius:12px;background:#2f2b5c;border:1px solid #5a548f;padding:3px}
+#belt .bi svg{width:100%;height:100%}
+#belt .bi.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.hand{font-size:12px;color:var(--mut);min-height:18px}
+</style>
+<style>
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:#ffffff0a;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.card h3{margin:0 0 6px;font:600 17px "Baloo 2",sans-serif;color:var(--gold)}
+dl{margin:0;display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 10px;font-size:13px}
+dt{color:var(--mut)}dd{margin:0}
+#sch{display:grid;gap:2px;margin-top:6px}
+#sch .c{border-radius:3px}
+#sch .mask{background:#6b6590;filter:blur(1px)}
+.tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:8px;min-height:32px}
+.tog input{width:18px;height:18px}
+.note{font-size:12px;color:var(--mut)}
+#win{position:fixed;inset:0;background:#0b0a1cc0;display:none;place-items:center;z-index:9}
+#win.on{display:grid}
+#win .box{background:var(--bg2);border:2px solid var(--gold);border-radius:20px;padding:22px 26px;text-align:center;max-width:360px;width:90%}
+#win .st{font-size:44px;letter-spacing:6px;color:var(--gold)}
+#win .st i{color:#5b5683;font-style:normal}
+#win ul{list-style:none;padding:0;margin:10px 0 16px;text-align:left;font-size:14px}
+#win button{min-height:44px;padding:0 18px;border-radius:12px;border:0;font-weight:600;margin:3px}
+#next{background:var(--gold);color:#241d05}
+</style>
+<main>
+ <section class="stage">
+  <div class="top"><h2 id="ttl"></h2><span class="chip" id="stg"></span><span id="clock"></span></div>
+  <div class="play">
+   <div>
+    <div id="board" role="grid" aria-label="Bàn lắp mạch"></div>
+    <div class="bar"><button id="check">✔ Kiểm tra</button><button id="hint">💡 Gợi ý (1)</button><button id="reset">↺ Làm lại</button><button id="schem" hidden>Xem lại sơ đồ</button></div>
+    <div id="msg" aria-live="polite"></div>
+    <div class="help" id="help"></div>
+   </div>
+   <div class="tray"><h3 id="trayT">Khay đồ</h3><div id="tray" style="display:flex;flex-direction:column;gap:6px"></div><div class="hand" id="hand"></div></div>
+  </div>
+ </section>
+ <aside>
+  <div class="card" id="schCard" hidden><h3>Sơ đồ</h3><div id="sch"></div><div class="note" id="schNote"></div></div>
+  <div class="card"><h3>Nội dung level (từ Excel)</h3><dl id="info"></dl>
+   <label class="tog"><input type="checkbox" id="showAns"> Hiện đáp án (cho người test)</label>
+   <div id="ansBox" hidden><div id="ansG" style="display:grid;gap:2px"></div></div>
+  </div>
+  <div class="card note">Ghi chú bản test: Lv16 và Lv17 trong Excel có lỗi đáp án (F4 của Lv16 là │ thay vì ──; A3 của Lv17 thiếu nguồn) nên trang dùng bản đã sửa. Các mốc giờ ★2 là con số đề xuất.</div>
+ </aside>
+</main>
+<div id="win" role="dialog" aria-modal="true"><div class="box"><h2 style="margin:0;color:var(--ok)">Đèn sáng rồi!</h2><div class="st" id="wst"></div><ul id="wl"></ul><button id="again">Chơi lại</button><button id="next">Level sau →</button></div></div>
+
+<script>
+{
+const LV=[{"n":1,"title":"Dây lắp","stage":"Chặng 1 (nguồn, dây, đèn)","init":[["┌─","··","─┐"],["N│","··","│"],["└─","Đ─","─┘"]],"ans":[["┌─","──","─┐"],["N│","··","│"],["└─","Đ─","─┘"]],"tray":{"thang":1},"time":20,"info":{"Ô cấm":"Không có.","Lỗi cài sẵn":"Không có. Mạch chỉ thiếu một đoạn ở B1.","Khay":"1 dây thẳng.","Dùng khay":"Dùng hết khay (1 dây thẳng).","Cơ chế":"Dạy lắp. Nguồn, đèn và các dây khác đã đặt sẵn. Người chơi kéo dây thẳng từ khay thả vào ô trống B1 là xong. Mảnh tự đúng hướng, chưa cần xoay.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 20 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":2,"title":"Dây xoay","stage":"Chặng 1 (nguồn, dây, đèn)","init":[["┌─","··","┌─"],["N│","··","──"],["└─","Đ─","─┘"]],"ans":[["┌─","──","─┐"],["N│","··","│"],["└─","Đ─","─┘"]],"tray":{"thang":1},"time":30,"info":{"Ô cấm":"Không có.","Lỗi cài sẵn":"2 mảnh nằm sai hướng: góc C1 (đang ┌, phải là ┐) và dây C2 (đang nằm ngang, phải là dây dọc │). Ô B1 còn trống.","Khay":"1 dây thẳng (ra nằm ngang, đúng luôn cho B1).","Dùng khay":"Dùng hết khay (1 dây thẳng).","Cơ chế":"Dạy xoay. Lắp dây thẳng vào B1, rồi chạm vào mảnh sai hướng để xoay 90° mỗi lần: C1 cần 1 chạm, C2 cần 1 chạm.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 30 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":3,"title":"Dây gỡ (làm quen Kìm)","stage":"Chặng 1 (nguồn, dây, đèn)","init":[["┌─","──","──"],["N│","··","─┐"],["└─","Đ─","─┘"]],"ans":[["┌─","──","─┐"],["N│","··","│"],["└─","Đ─","─┘"]],"tray":{},"time":45,"info":{"Ô cấm":"Không có.","Lỗi cài sẵn":"2 mảnh đặt nhầm chỗ: C1 đang là dây thẳng (phải là góc ┐), C2 đang là dây góc (phải là dây dọc │).","Khay":"Chỉ có Kìm. Kìm mở khóa ở level này.","Dùng khay":"Không có dây mới. Hai mảnh gỡ ra phải lắp lại vào đúng chỗ.","Cơ chế":"Dạy gỡ. Dùng Kìm chạm vào mảnh lỗi để gỡ nó về khay. Sau đó đổi chỗ: dây góc lên C1 (xoay 1 chạm thành ┐), dây thẳng xuống C2 (xoay 1 chạm thành │).","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 45 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":4,"title":"Tháo dây lỗi","stage":"Chặng 1 (nguồn, dây, đèn)","init":[["··","··","··"],["··","──","··"],["──","Đ─","─┘"]],"ans":[["┌─","N─","─┐"],["│","··","│"],["└─","Đ─","─┘"]],"tray":{"cong":3,"thang":2,"N":1},"time":60,"info":{"Ô cấm":"Không có","Lỗi cài sẵn":"Dây thẳng nằm ở góc A3, và dây thừa ở B2.","Khay":"3 dây cong + 2 dây thẳng + nguồn.","Dùng khay":"Phải dùng hết khay gốc. Mảnh tháo ra từ bàn không bắt buộc dùng lại.","Cơ chế":"Nhiệm vụ: tháo dây lỗi (công tắc chưa mở khóa, chưa có đảo ngược bằng công tắc).","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 60 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":5,"title":"Băng chuyền, không xoay (chốt chặng 1)","stage":"Chặng 1 (nguồn, dây, đèn)","init":[["··","··","··"],["N│","··","··"],["··","Đ─","··"]],"ans":[["┌─","──","─┐"],["N│","··","│"],["└─","Đ─","─┘"]],"tray":{},"time":90,"info":{"Ô cấm":"Không có.","Lỗi cài sẵn":"Không có. Bàn chỉ có sẵn nguồn (A2) và đèn (B3), người chơi tự lắp cả vòng.","Khay":"Băng chuyền dọc ở bên phải màn hình, đồ chạy vòng liên tục như băng chuyền lẩu. Băng chuyền chở dây đã quay sẵn hướng: đủ 4 góc ┌ ┐ └ ┘, dây ngang ── và dây dọc │. Kìm đặt cố định cạnh băng chuyền.","Dùng khay":"Cần đúng 6 mảnh, mỗi kiểu 1 mảnh: ┌ (A1), ── (B1), ┐ (C1), │ (C2), └ (A3), ┘ (C3). Lỡ mảnh thì đợi vòng sau; lấy nhầm thì gỡ bằng Kìm.","Cơ chế":"Lần 1 của cơ chế băng chuyền. Không xoay được: phải nhìn hình dây trên băng chuyền để chọn đúng mảnh, rồi chộp và thả vào ô.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 90 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":6,"title":"Làm quen công tắc","stage":"Chặng 2 (công tắc, LED, điốt)","init":[["··","··","··","··","··"],["··","··","Đ─","··","··"],["··","▓▓","··","··","··"],["▓▓","··","··","··","··"]],"ans":[["··","┌─","N─","──","─┐"],["··","└─","Đ─","─┐","K│"],["··","▓▓","··","└─","─┘"],["▓▓","··","··","··","··"]],"tray":{"cong":6,"thang":1,"N":1,"K":1},"time":60,"info":{"Ô cấm":"B3 (bàn), A4 (cây).","Lỗi cài sẵn":"Không có","Khay":"6 dây cong + 1 dây thẳng + nguồn + công tắc.","Dùng khay":"Phải dùng hết khay gốc. Mảnh tháo ra từ bàn không bắt buộc dùng lại.","Cơ chế":"Ba ô thẳng của vòng là C1, D1, E2. Nguồn, công tắc, dây thẳng xếp thế nào cũng được. Công tắc mở khóa ở level này.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 60 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":7,"title":"Đi đúng ± thì LED mới sáng","stage":"Chặng 2 (công tắc, LED, điốt)","init":[["··","▓▓","··","··","··"],["··","L→","··","··","··"],["··","··","··","··","··"],["▓▓","··","▓▓","··","··"]],"ans":[["··","▓▓","┌─","─┐","··"],["┌─","L→","─┘","K│","··"],["└─","──","N←","─┘","··"],["▓▓","··","▓▓","··","··"]],"tray":{"cong":6,"thang":1,"N":1,"K":1},"time":75,"info":{"Ô cấm":"B1 (cây), A4 (bàn), C4 (ghế).","Lỗi cài sẵn":"Không có (lỗi pin ngược bắt đầu dùng từ level này)","Khay":"6 dây cong + 1 dây thẳng + nguồn + công tắc.","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"LED đặt sẵn ở cửa sổ, chiều →. Vòng chạy theo kim đồng hồ nên nguồn phải theo chiều đó. Đặt ngược thì LED không sáng. Ba ô thẳng là B3, C3, D2. Dấu ± mở khóa ở level này.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 75 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":8,"title":"Sửa nhanh có đồng hồ","stage":"Chặng 2 (công tắc, LED, điốt)","init":[["··","··","▓▓","··","··"],["··","┌─","K✕","L←","─┐"],["··","│","┌─","N←","─┘"],["▓▓","└─","──","▓▓","··"]],"ans":[["··","··","▓▓","··","··"],["··","┌─","K─","L←","─┐"],["··","│","┌─","N→","─┘"],["▓▓","└─","─┘","▓▓","··"]],"tray":{"cong":1,"thang":1},"time":35,"info":{"Ô cấm":"C1 (cây), A4 (tủ), D4 (ghế).","Lỗi cài sẵn":"Ba lỗi khác loại: nguồn D3 ngược chiều, công tắc C2 đang mở, dây thẳng nằm ở góc C4.","Khay":"1 dây cong + 1 dây thẳng. Dây thẳng là mảnh bẫy, không dùng.","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"Đồng hồ đếm ngược hiện trên màn hình (các level khác chỉ tính giờ ngầm để chấm ★2). Có 3 lỗi khác loại cần sửa.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 35 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":9,"title":"Làm quen điốt","stage":"Chặng 2 (công tắc, LED, điốt)","init":[["··","··","N→","··","··"],["··","··","··","L↓","··"],["··","··","··","··","··"],["··","··","▓▓","▓▓","▓▓"]],"ans":[["┌─","K─","N→","─┐","··"],["│","··","··","L↓","··"],["│","┌─","D←","─┘","··"],["└─","─┘","▓▓","▓▓","▓▓"]],"tray":{"cong":6,"thang":2,"D":1,"K":1},"time":90,"info":{"Ô cấm":"C4, D4, E4 (dãy tủ dài sát mép dưới).","Lỗi cài sẵn":"Không có","Khay":"6 dây cong + 2 dây thẳng + điốt + công tắc.","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"Thẻ \"Quy tắc vừa học\" giải thích điốt một chiều. Mũi tên điốt phải cùng chiều dòng điện tại ô đó (B1 →, C3 ←, A2 và A3 ↑).","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 90 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":10,"title":"2 điốt, khay thừa (chốt chặng 2)","stage":"Chặng 2 (công tắc, LED, điốt)","init":[["┌─","··","─┐","▓▓","··"],["│","▓▓","L↓","··","··"],["└─","··","──","D←","─┐"],["▓▓","··","··","N←","─┘"]],"ans":[["┌─","D→","─┐","▓▓","··"],["│","▓▓","L↓","··","··"],["└─","─┐","└─","D→","─┐"],["▓▓","└─","K─","N←","─┘"]],"tray":{"cong":5,"thang":2,"D":1,"K":1},"time":120,"info":{"Ô cấm":"D1 (cây), B2 (bàn), A4 (ghế).","Lỗi cài sẵn":"Điốt D3 đặt ngược (phải là →), dây thẳng nằm ở góc C3.","Khay":"5 dây cong (cần 3, thừa 2), 2 dây thẳng (thừa), 1 điốt, 1 công tắc. Công tắc phải dùng. Hiển thị: khay là băng chuyền dọc ở bên phải màn hình, đồ chạy vòng liên tục như băng chuyền lẩu; người chơi chộp đồ khi nó chạy qua, lỡ thì đợi vòng sau. Số đồ và luật chơi giữ nguyên.","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"Có 2 vòng đúng: 9 dây (vòng trong hình) và 11 dây, vòng nào sáng đèn cũng được tính qua màn.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 120 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":11,"title":"Ký hiệu nguồn","stage":"Chặng 3 (ký hiệu)","init":[["··","··","▓▓","··","··"],["──","··","─┐","▓▓","··"],["··","▓▓","└─","L→","··"],["└─","··","··","··","─┘"]],"ans":[["··","··","▓▓","··","··"],["┌─","N→","─┐","▓▓","··"],["│","▓▓","└─","L→","─┐"],["└─","D←","──","K─","─┘"]],"tray":{"cong":2,"thang":2,"N":1,"K":1,"D":1},"time":90,"info":{"Ô cấm":"C1, D2, B3.","Lỗi cài sẵn":"Dây thẳng ở góc A2.","Khay":"2 dây cong, 2 dây thẳng, nguồn, công tắc, điốt (đều hiện hình thật).","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"LED D3 đặt sẵn, vẫn hiện hình thật. Hình thật chưa mở khóa ký hiệu thì hiện ở khay, đặt xuống bàn thì đổi thành ký hiệu.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 90 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":12,"title":"Ký hiệu công tắc, lắp theo sơ đồ","stage":"Chặng 3 (ký hiệu)","init":[["··","··","··","──","··"],["┌─","L←","──","▓▓","··"],["└─","··","▓▓","··","│"],["▓▓","└─","··","K✕","··"]],"ans":[["··","··","┌─","──","─┐"],["┌─","L←","─┘","▓▓","D↑"],["└─","─┐","▓▓","··","│"],["▓▓","└─","N→","K─","─┘"]],"tray":{"cong":5,"N":1,"D":1},"time":120,"info":{"Ô cấm":"D2, C3, A4.","Lỗi cài sẵn":"Công tắc D4 đang mở, dây thẳng ở góc C2.","Khay":"5 dây cong, nguồn (ký hiệu), điốt (hình thật).","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"Sơ đồ ký hiệu luôn hiện bên cạnh. Thắng khi sáng và thứ tự linh kiện quanh vòng khớp sơ đồ (nguồn C4, công tắc D4, điốt E2).","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 120 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":13,"title":"Ký hiệu điốt, mạch ma","stage":"Chặng 3 (ký hiệu)","init":[["─┐","──","··","─┐","▓▓"],["··","··","▓▓","··","··"],["▓▓","└─","··","│","··"],["┌─","L→","─┘","D↑","▓▓"],["··","··","──","··","··"]],"ans":[["··","┌─","N→","─┐","▓▓"],["··","│","▓▓","K│","··"],["▓▓","└─","─┐","│","··"],["┌─","L→","─┘","D↓","▓▓"],["└─","D←","──","─┘","··"]],"tray":{"cong":4,"thang":1,"N":1,"K":1,"D":1},"time":150,"info":{"Ô cấm":"E1, C2, A3, E4.","Lỗi cài sẵn":"Điốt D4 ngược (phải là ↓), dây thừa ở A1, dây thẳng ở góc B1.","Khay":"4 dây cong, 1 dây thẳng, nguồn, công tắc, điốt.","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"Sơ đồ đúng hiện 3 giây rồi ẩn. Có 1 lần xem lại.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 150 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":14,"title":"Ký hiệu LED, sơ đồ nhòe","stage":"Chặng 3 (ký hiệu)","init":[["──","··","K✕","─┐","▓▓"],["··","──","··","··","─┐"],["─┐","▓▓","└─","··","D↑"],["▓▓","··","▓▓","··","··"],["··","··","··","└─","··"]],"ans":[["┌─","N→","K─","─┐","▓▓"],["└─","──","─┐","└─","─┐"],["··","▓▓","└─","─┐","D↓"],["▓▓","··","▓▓","L↑","D↓"],["··","··","··","└─","─┘"]],"tray":{"cong":6,"N":1,"D":1,"L":1},"time":180,"info":{"Ô cấm":"E1, B3, C4, A4.","Lỗi cài sẵn":"Điốt E3 ngược (phải là ↓), công tắc C1 đang mở, dây thẳng ở góc A1, dây thừa ở A3.","Khay":"6 dây cong, nguồn, điốt, LED.","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"Sơ đồ che 2 ô là B1 (nguồn) và D4 (LED). Người chơi suy ra từ hai điốt ở cột E đều chỉ xuống: dòng điện chạy theo kim đồng hồ, nên nguồn hướng → và LED hướng ↑.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 180 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":15,"title":"Tổng hợp (chốt)","stage":"Chặng 3 (ký hiệu)","init":[["▓▓","┌─","K✕","N→","──"],["··","··","··","··","··"],["D↑","··","─┘","▓▓","─┐"],["··","··","▓▓","··","▓▓"],["└─","··","··","··","··"]],"ans":[["▓▓","┌─","K─","N←","─┐"],["┌─","─┘","┌─","L→","─┘"],["D↓","┌─","─┘","▓▓","··"],["D↓","D↑","▓▓","··","▓▓"],["└─","─┘","··","··","··"]],"tray":{"cong":8,"thang":2,"D":2,"L":1},"time":240,"info":{"Ô cấm":"A1, D3, C4, E4.","Lỗi cài sẵn":"Điốt A3 ngược, nguồn D1 ngược, công tắc C1 đang mở, dây thẳng ở góc E1, dây thừa ở E3.","Khay":"8 dây cong (cần 7, thừa 1), 2 dây thẳng (thừa), 2 điốt, 1 LED. Dùng mảnh thừa thì vòng không kín. Hiển thị: khay là băng chuyền dọc ở bên phải màn hình, đồ chạy vòng liên tục như băng chuyền lẩu; người chơi chộp đồ khi nó chạy qua, lỡ thì đợi vòng sau. Số đồ và luật chơi giữ nguyên.","Dùng khay":"Nguồn, công tắc, điốt, LED phải dùng hết; dây thừa không bắt buộc.","Cơ chế":"Không có sơ đồ mẫu.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 240 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":16,"title":"Tổng hợp (chốt)","stage":"Chặng 3 (ký hiệu)","init":[["┌─","N→","··","··","──","··","K✕","··"],["··","··","──","──","··","··","··","│"],["··","L↓","▓▓","▓▓","▓▓","▓▓","L↑","│"],["··","··","┌─","D→","··","··","··","│"],["└─","··","└─","··","··","··","··","··"]],"ans":[["┌─","N→","──","──","──","──","K──","─┐"],["│","┌─","──","──","──","──","─┐","│"],["D↑","L↓","▓▓","▓▓","▓▓","▓▓","L↑","│"],["│","│","┌─","D→","──","──","─┘","│"],["└─","─┘","└─","──","──","──","──","─┘"]],"tray":{"cong":6,"thang":16,"D":1},"time":240,"info":{"Ô cấm":"C3, D3, E3, F3.","Lỗi cài sẵn":null,"Khay":"6 dây cong, 16 dây thẳng, 1 điốt","Dùng khay":"Nguồn, công tắc, điốt, phải dùng hết","Cơ chế":"Không có sơ đồ mẫu.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 240 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":17,"title":"Tổng hợp (chốt)","stage":"Chặng 4 (ký hiệu)","init":[["┌─","──","··","▓▓","▓▓","··","K✕","··"],["··","··","··","──","D→","··","▓▓","L↓"],["N↑","··","··","▓▓","▓▓","··","··","··"],["··","··","┌─","··","D→","··","▓▓","L↑"],["··","··","└─","▓▓","▓▓","··","··","··"]],"ans":[["┌─","──","─┐","▓▓","▓▓","┌─","K──","─┐"],["│","··","└─","──","D→","─┘","▓▓","L↓"],["N↑","··","··","▓▓","▓▓","··","··","│"],["│","··","┌─","──","D←","─┐","▓▓","L↓"],["└─","──","─┘","▓▓","▓▓","└─","──","─┘"]],"tray":{"cong":9,"thang":6},"time":300,"info":{"Ô cấm":"D1, D3, D5, E1, E3, E5, G2, G4.","Lỗi cài sẵn":"Điốt E4 ngược, Đèn H4 ngược, Dây C5 sai hướng","Khay":"9 dây cong, 6 dây thẳng","Dùng khay":"Dây phải dùng hết","Cơ chế":"Không có sơ đồ mẫu.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 300 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":18,"title":"Tổng hợp (chốt)","stage":"Chặng 4 (ký hiệu)","init":[["┌─","N→","··","D→","··","L→","··","─┐"],["··","··","··","D←","··","··","└─","D↓"],["K✕","┌─","L→","D→","··","─┐","··","··"],["··","··","┌─","D←","─┐","··","L→","··"],["└─","··","··","D→","··","··","D←","··"]],"ans":[["┌─","N→","──","D→","──","L→","──","─┐"],["│","┌─","──","D←","──","──","─┐","D↓"],["K│","└─","L→","D→","──","─┐","└─","─┘"],["│","··","┌─","D←","─┐","└─","L→","─┐"],["└─","──","─┘","D→","└─","──","D←","─┘"]],"tray":{"cong":8,"thang":11},"time":300,"info":{"Ô cấm":null,"Lỗi cài sẵn":"Dây B3, G2 sai hướng","Khay":"8 dây cong, 11 dây thẳng","Dùng khay":"Dây phải dùng hết","Cơ chế":"Không có sơ đồ mẫu.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 300 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":19,"title":"Tổng hợp (chốt)","stage":"Chặng 4 (ký hiệu)","init":[["┌─","··","▓▓","··","L→","··","▓▓","└─"],["L↑","··","D→","··","▓▓","··","··","··"],["N↑","▓▓","··","K✕","··","─┐","▓▓","L↓"],["│","··","┌─","▓▓","─┐","D←","··","│"],["··","··","▓▓","─┐","··","▓▓","··","··"]],"ans":[["┌─","─┐","▓▓","┌─","L→","─┐","▓▓","··"],["L↑","└─","D→","─┘","▓▓","└─","L→","─┐"],["N↑","▓▓","┌─","K─","─┐","··","▓▓","L↓"],["│","┌─","─┘","▓▓","└─","D←","─┐","│"],["└─","─┘","▓▓","··","··","▓▓","└─","─┘"]],"tray":{"cong":12,"L":1},"time":300,"info":{"Ô cấm":"B3, C1, C5, D4, E2, F5, G1, G3","Lỗi cài sẵn":"Dây C4, E4, sai hướng. Dây D5, F3, H1 sai vị trí.","Khay":"12 dây cong, 1 đèn LED","Dùng khay":"Dây, đèn LED phải dùng hết","Cơ chế":"Không có sơ đồ mẫu.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 300 giây.","★3":"Qua màn mà không dùng Gợi ý."}},{"n":20,"title":"Tổng hợp (chốt)","stage":"Chặng 4 (ký hiệu)","init":[["▓▓","··","N→","··","▓▓","··","─┐","│"],["··","··","▓▓","┌─","D→","─┐","▓▓","│"],["··","▓▓","··","D↓","▓▓","··","L←","│"],["··","··","··","└─","··","─┘","··","▓▓"],["··","··","▓▓","▓▓","··","L←","─┘","▓▓"]],"ans":[["▓▓","┌─","N→","─┐","▓▓","┌─","──","─┐"],["┌─","─┘","▓▓","└─","D→","─┘","▓▓","│"],["│","▓▓","··","D↓","▓▓","┌─","L←","─┘"],["│","┌─","──","──","─┐","└─","─┐","▓▓"],["└─","─┘","▓▓","▓▓","└─","L←","─┘","▓▓"]],"tray":{"cong":12,"thang":3},"time":300,"info":{"Ô cấm":"A1, B3, C2, C5, D5, E1, E3, G2, H4, H5","Lỗi cài sẵn":"Dây D2, F2, F4, sai hướng. Dây D4, G2, H1, H3 sai vị trí.","Khay":"12 dây cong, 3 dây thẳng","Dùng khay":"Dây phải dùng hết","Cơ chế":"Không có sơ đồ mẫu.","Gợi ý":"1 lần","★1":"Qua màn: đèn hoặc LED sáng khi bấm Kiểm tra.","★2":"Qua màn trong 300 giây.","★3":"Qua màn mà không dùng Gợi ý."}}];
+const $=s=>document.querySelector(s);
+const UNLOCK={N:11,K:12,D:13,L:14,'Đ':99};
+const NAME={cong:'Dây góc',thang:'Dây thẳng',N:'Nguồn (pin)',K:'Công tắc',D:'Điốt',L:'LED','Đ':'Bóng đèn'};
+const OPP={U:'D',D:'U',L:'R',R:'L'},DV={U:[-1,0],R:[0,1],D:[1,0],L:[0,-1]},AR={'→':0,'↓':1,'←':2,'↑':3},AD=['R','D','L','U'];
+const CONG={'┌─':0,'─┐':1,'─┘':2,'└─':3};
+let S={};
+const parse=(tok,ansTok)=>{
+ if(!tok||tok==='··')return null;
+ if(tok==='▓▓')return{t:'X'};
+ if(tok in CONG)return{t:'cong',r:CONG[tok]};
+ if(tok==='──'||tok==='─')return{t:'thang',r:0};
+ if(tok==='│')return{t:'thang',r:1};
+ const t=tok[0],c=tok[1],p={t,r:0,dir:false,open:false};
+ if(c in AR){p.dir=true;p.r=AR[c]}
+ else if(c==='│')p.r=1;
+ else if(c==='✕'){p.open=true;const a=ansTok&&parse(ansTok);if(a&&a.t===t)p.r=a.r%2}
+ return p};
+const ends=p=>{if(!p||p.t==='X')return'';if(p.t==='cong')return['RD','DL','LU','UR'][p.r];return p.r%2?'UD':'LR'};
+// ---------- drawing
+const EP={U:[50,0],R:[100,50],D:[50,100],L:[0,50]};
+function svg(p,sym,lit){
+ if(!p)return'';
+ const e=ends(p);let s='';
+ const w=(a,b)=>`<line class="w" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${lit?'#ffe25c':'#c98b4f'}" stroke-width="11" stroke-linecap="round"/>`;
+ if(p.t==='cong'||p.t==='thang'){for(const d of e)s+=w([50,50],EP[d]);return`<svg viewBox="0 0 100 100">${s}</svg>`}
+ // components drawn horizontally, then rotated
+ let g=w([0,50],[26,50])+w([74,50],[100,50]);
+ const on=lit;
+ if(p.t==='N'){g+=sym?`<line x1="26" y1="50" x2="44" y2="50" stroke="#c98b4f" stroke-width="8"/><line x1="56" y1="50" x2="74" y2="50" stroke="#c98b4f" stroke-width="8"/><line x1="46" y1="26" x2="46" y2="74" stroke="#f3eefc" stroke-width="4"/><line x1="56" y1="36" x2="56" y2="64" stroke="#f3eefc" stroke-width="9"/>${p.dir?'<text x="64" y="30" fill="#ff6b6b" font-size="16" font-weight="700">+</text>':''}`
+  :`<rect x="22" y="36" width="28" height="28" rx="4" fill="#3567d6"/><rect x="50" y="36" width="28" height="28" rx="4" fill="#e0384a"/><rect x="78" y="44" width="5" height="12" fill="#ddd"/><text x="31" y="56" fill="#fff" font-size="16">−</text><text x="58" y="57" fill="#fff" font-size="17">+</text>`}
+ if(p.t==='Đ'){g+=`<circle cx="50" cy="50" r="22" fill="${on?'#fff3a0':'#5a5236'}" stroke="#d9c37a" stroke-width="3" ${on?'style="filter:drop-shadow(0 0 10px #ffe25c)"':''}/><path d="M40 50 l5-8 5 8 5-8 5 8" fill="none" stroke="${on?'#ff9d00':'#a89860'}" stroke-width="2.5"/>`}
+ if(p.t==='D'){g+=sym?`<path d="M34 34 L62 50 L34 66Z" fill="#f3eefc"/><line x1="64" y1="32" x2="64" y2="68" stroke="#f3eefc" stroke-width="5"/>`
+  :`<rect x="26" y="40" width="48" height="20" rx="8" fill="#222"/><rect x="62" y="40" width="7" height="20" fill="#cfd3dc"/>`}
+ if(p.t==='L'){g+=sym?`<circle cx="50" cy="50" r="24" fill="${on?'#ff5a6e55':'none'}" stroke="#f3eefc" stroke-width="2.5"/><path d="M38 36 L60 50 L38 64Z" fill="#f3eefc"/><line x1="62" y1="34" x2="62" y2="66" stroke="#f3eefc" stroke-width="4"/><path d="M58 24 l10-10 M64 28 l10-10" stroke="#f3eefc" stroke-width="2.5"/>`
+  :`<path d="M32 62 V44 a18 18 0 0 1 36 0 V62Z" fill="${on?'#ff5a6e':'#7a2b3a'}" ${on?'style="filter:drop-shadow(0 0 10px #ff5a6e)"':''}/><rect x="28" y="60" width="44" height="6" rx="2" fill="#bbb"/>`}
+ if(p.t==='K'){const o=p.open;g+=sym?`<circle cx="30" cy="50" r="5" fill="#f3eefc"/><circle cx="70" cy="50" r="5" fill="#f3eefc"/><line x1="30" y1="50" x2="${o?64:70}" y2="${o?26:50}" stroke="#f3eefc" stroke-width="5" stroke-linecap="round"/>`
+  :`<rect x="22" y="56" width="56" height="12" rx="4" fill="#6b4f2e"/><circle cx="30" cy="56" r="5" fill="#ccc"/><circle cx="70" cy="56" r="5" fill="#ccc"/><line x1="30" y1="54" x2="${o?62:72}" y2="${o?24:54}" stroke="${o?'#ff7a3d':'#5be39a'}" stroke-width="6" stroke-linecap="round"/>`}
+ if(p.dir&&p.t!=='N')g+=`<path d="M60 16 L74 22 L60 28Z" fill="#ffd23f"/><line x1="34" y1="22" x2="62" y2="22" stroke="#ffd23f" stroke-width="3"/>`;
+ if(p.dir&&p.t==='N')g+=`<path d="M84 26 L96 32 L84 38Z" fill="#ffd23f"/>`;
+ return`<svg viewBox="0 0 100 100"><g transform="rotate(${p.r*90} 50 50)">${g}</g></svg>`}
+const symOn=(t,onBoard)=>S.n>=17||(t in UNLOCK&&(onBoard?S.n>=UNLOCK[t]:S.n>UNLOCK[t]))&&S.n>=11;
+// ---------- level
+const L=()=>LV[S.n-1];
+function load(n){
+ S={n,hint:1,t0:performance.now(),hand:null,kim:false,done:false,sch:0,belt:[],off:0};
+ const lv=L();S.R=lv.init.length;S.C=lv.init[0].length;
+ S.b=lv.init.map((row,r)=>row.map((tok,c)=>{const p=parse(tok,lv.ans[r][c]);if(p&&n<=5&&(p.t==='N'||p.t==='Đ'))p.fix=true;return p}));
+ S.ans=lv.ans.map((row,r)=>row.map(tok=>parse(tok)));
+ S.rot=n>=2&&n!==5;S.hasKim=n>=3;S.isBelt=[5,10,15].includes(n);
+ S.tray=[];for(const[k,v]of Object.entries(lv.tray))for(let i=0;i<v;i++)S.tray.push({k,o:'goc'});
+ if(n===5){S.belt=[0,1,2,3].map(r=>({t:'cong',r})).concat([{t:'thang',r:0},{t:'thang',r:1}]).concat([0,1,2,3].map(r=>({t:'cong',r}))).concat([{t:'thang',r:0},{t:'thang',r:1}]).map(p=>({p,inf:true}))}
+ else if(S.isBelt){S.belt=shuffle(S.tray.map(it=>({p:mk(it.k),it})))}
+ $('#ttl').textContent=`Lv${n}: ${lv.title}`;$('#stg').textContent=lv.stage+` • lưới ${S.C}×${S.R}`;
+ document.querySelectorAll('#lvs button').forEach((b,i)=>b.classList.toggle('on',i===n-1));
+ $('#hint').disabled=false;$('#hint').textContent='💡 Gợi ý (1)';
+ $('#msg').textContent='';$('#msg').className='';
+ $('#showAns').checked=false;$('#ansBox').hidden=true;
+ info();drawB();drawT();schem();help();
+}
+function shuffle(a){let s=S.n*7;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mk(k){const p={t:k,r:0,dir:false,open:false};if(k==='N')p.dir=S.n>=7;if(k==='D'||k==='L')p.dir=true;if(k==='K')p.open=true;return p}
+function help(){const h=['Chọn đồ trong khay rồi bấm vào ô trống để đặt.'];
+ if(S.rot)h.push('Bấm vào mảnh trên bàn để xoay 90° (chuột phải: xoay ngược).');
+ if(S.n===1)h.push('Lv1: mảnh tự đúng hướng khi thả.');
+ if(S.n===5)h.push('Lv5: không xoay được, chọn đúng hình dây trên băng chuyền.');
+ if(S.hasKim)h.push('Chọn Kìm rồi bấm vào mảnh để gỡ về khay.');
+ if(S.n>=6)h.push('Bấm vào công tắc để đóng/mở; chuột phải để xoay công tắc.');
+ h.push('Chấm trắng ở góc ô = mảnh cố định, không gỡ được.');
+ $('#help').textContent=h.join(' ')}
+function info(){const i=L().info;$('#info').innerHTML=Object.entries(i).filter(e=>e[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- board
+let litSet=new Set();
+function drawB(){
+ const B=$('#board');const cs=S.C>5?66:S.C>3?84:104;
+ B.style.gridTemplateColumns=`repeat(${S.C},minmax(0,1fr))`;B.style.maxWidth=(cs*S.C)+'px';
+ let h='';for(let r=0;r<S.R;r++)for(let c=0;c<S.C;c++){const p=S.b[r][c];const id='ABCDEFGH'[c]+(r+1);
+  h+=`<button class="c${p&&p.t==='X'?' x':''}${p&&p.fix?' fix':''}" data-r="${r}" data-c="${c}" aria-label="${id}"><span class="lb">${id}</span>${p&&p.t!=='X'?svg(p,symOn(p.t,true),litSet.has(r*9+c)):''}</button>`}
+ B.innerHTML=h}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.c');if(b)act(+b.dataset.r,+b.dataset.c,false)});
+$('#board').addEventListener('contextmenu',e=>{const b=e.target.closest('.c');if(b){e.preventDefault();act(+b.dataset.r,+b.dataset.c,true)}});
+function act(r,c,alt){
+ if(S.done)return;const p=S.b[r][c];litSet.clear();
+ if(p&&p.t==='X')return say('Ô cấm, không đặt được.');
+ if(S.kim){if(!p)return;if(p.fix)return say('Mảnh này cố định, không gỡ được.');
+  S.b[r][c]=null;const q={t:p.t,r:0,dir:p.dir,open:p.t==='K'};if(p.t==='N'&&p.dir)q.dir=true;
+  if(S.isBelt&&S.n!==5)S.belt.push({p:q,it:{k:p.t,o:'go'}});else S.tray.push({k:p.t,o:'go',p:q});
+  say('Đã gỡ '+NAME[p.t].toLowerCase()+' về khay.');return redraw()}
+ if(S.hand){if(p)return say('Ô đã có mảnh. Dùng Kìm gỡ trước.');
+  const q=Object.assign({},S.hand.p);
+  if(S.n===1){const a=S.ans[r][c];if(a&&a.t===q.t)q.r=a.r}
+  S.b[r][c]=q;
+  if(S.hand.inf){}else if(S.hand.bi!=null){S.belt.splice(S.belt.indexOf(S.hand.bi),1)}else{S.tray.splice(S.tray.indexOf(S.hand.it),1)}
+  S.hand=null;return redraw()}
+ if(!p)return;
+ if(p.t==='K'&&!alt){p.open=!p.open;return redraw()}
+ if(!S.rot)return say(S.n===1?'Lv1 chưa cần xoay.':'Level này không xoay được.');
+ p.r=(p.r+(alt?3:1))%4;redraw()}
+function redraw(){drawB();drawT()}
+function say(t,cls){const m=$('#msg');m.innerHTML=t;m.className=cls||''}
+// ---------- tray / belt
+function drawT(){
+ const T=$('#tray');$('#trayT').textContent=S.isBelt?'Băng chuyền':'Khay đồ';
+ let h='';
+ if(S.hasKim)h+=`<button class="it tool${S.kim?' on':''}" data-kim="1">${kimSvg()}<span>Kìm (gỡ vật)</span></button>`;
+ if(S.isBelt){h+='<div id="belt"></div>';T.innerHTML=h;buildBelt()}
+ else{const g={};for(const it of S.tray){const key=it.k+(it.p?JSON.stringify(it.p):'');(g[key]=g[key]||{it,n:0,list:[]}).n++;g[key].list.push(it)}
+  // prefer original items first
+  for(const[key,v]of Object.entries(g)){const it=v.list.find(x=>x.o==='goc')||v.list[0];const p=it.p||mk(it.k);const on=S.hand&&S.hand.it&&v.list.includes(S.hand.it);
+   h+=`<button class="it${on?' on':''}" data-key="${esc(key)}">${svg(p,symOn(it.k,false))}<span>${NAME[it.k]}${it.o==='go'?'<br><small style="color:var(--mut)">gỡ ra</small>':''}</span><b>×${v.n}</b></button>`}
+  if(!S.tray.length&&!S.hasKim)h+='<div class="note">Khay trống</div>';
+  T.innerHTML=h;S.groups=g}
+ $('#hand').textContent=S.kim?'Đang cầm: Kìm':S.hand?'Đang cầm: '+NAME[S.hand.p.t]:'';
+ document.body.classList.toggle('kim',S.kim)}
+const kimSvg=()=>`<svg viewBox="0 0 100 100"><path d="M30 20 L52 56 M70 20 L48 56" stroke="#9fb3c8" stroke-width="9" stroke-linecap="round"/><path d="M48 56 L32 88 M52 56 L68 88" stroke="#3ab8a0" stroke-width="12" stroke-linecap="round"/><circle cx="50" cy="56" r="6" fill="#ccc"/></svg>`;
+$('#tray').addEventListener('click',e=>{if(S.done)return;const b=e.target.closest('.it,.bi');if(!b)return;
+ if(b.dataset.kim){S.kim=!S.kim;S.hand=null;return drawT()}
+ S.kim=false;
+ if(b.classList.contains('bi')){const bi=S.belt[+b.dataset.i];if(!bi)return;S.hand={p:bi.p,bi,inf:bi.inf};return drawT()}
+ const v=S.groups[b.dataset.key];const it=v.list.find(x=>x.o==='goc')||v.list[0];
+ if(S.hand&&S.hand.it===it){S.hand=null}else S.hand={p:it.p||mk(it.k),it};drawT()});
+function buildBelt(){const el=$('#belt');if(!el)return;
+ el.innerHTML=S.belt.map((b,i)=>`<button class="bi${S.hand&&S.hand.bi===b?' on':''}" data-i="${i}" aria-label="${NAME[b.p.t]}">${svg(b.p,symOn(b.p.t,false))}</button>`).join('')||'<div class="note" style="padding:8px">Băng chuyền trống</div>';moveBelt()}
+function moveBelt(){const el=$('#belt');if(!el)return;const its=el.querySelectorAll('.bi');const n=its.length;if(!n)return;
+ const H=el.clientHeight,gap=80,Lp=Math.max(H+gap,n*gap);
+ its.forEach((b,i)=>{const y=((S.off+i*Lp/n)%Lp)-gap;b.style.transform=`translateY(${y}px)`})}
+let last=performance.now();
+function tick(t){const dt=(t-last)/1000;last=t;if(S.isBelt&&!S.done){S.off+=dt*34;moveBelt()}
+ if(!S.done&&S.t0){const s=Math.floor((t-S.t0)/1000),lim=L().time,ck=$('#clock');
+  if(S.n===8){ck.className='big';ck.textContent=`⏱ ${Math.max(0,lim-s)} giây`}else{ck.className='';ck.textContent=`⏱ ${fmt(s)} (★2 ≤ ${lim} giây)`}}
+ requestAnimationFrame(tick)}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+requestAnimationFrame(tick);
+// ---------- check
+function run(){
+ const R=S.R,C=S.C,b=S.b;let ns=[];
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(b[r][c]&&b[r][c].t==='N')ns.push([r,c]);
+ if(ns.length!==1)return{ok:false,why:ns.length?'Có nhiều hơn 1 nguồn.':'Chưa có nguồn trên bàn.'};
+ const[r0,c0]=ns[0],n=b[r0][c0];const starts=n.dir?[AD[n.r]]:[...ends(n)];let why='';
+ for(const s of starts){let r=r0,c=c0,d=s,path=[[r0,c0]],ok=true;
+  for(let k=0;k<200;k++){r+=DV[d][0];c+=DV[d][1];const id='ABCDEFGH'[c]+(r+1);const p=(r>=0&&r<R&&c>=0&&c<C)?b[r][c]:null;
+   if(!p||p.t==='X'){ok=false;why='Mạch hở'+(r>=0&&r<R&&c>=0&&c<C?' ở '+id:' ra ngoài bàn')+'.';break}
+   const e=ends(p),en=OPP[d];if(!e.includes(en)){ok=false;why='Mảnh ở '+id+' không nối vào.';break}
+   if(p.open){ok=false;why='Công tắc ở '+id+' đang mở.';break}
+   const out=[...e].find(x=>x!==en);
+   if(p.dir&&AD[p.r]!==out){ok=false;why=NAME[p.t]+' ở '+id+' ngược chiều.';break}
+   if(r===r0&&c===c0)break;path.push([r,c]);d=out}
+  if(ok){const set=new Set(path.map(([r,c])=>r*9+c));const lamps=[];
+   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const p=b[r][c];if(p&&(p.t==='Đ'||p.t==='L'))lamps.push(r*9+c)}
+   if(!lamps.some(x=>set.has(x)))return{ok:false,why:'Vòng kín nhưng không đi qua đèn.'};
+   const off=lamps.filter(x=>!set.has(x));if(off.length)return{ok:false,why:'Còn đèn/LED nằm ngoài vòng.'};
+   return{ok:true,set}}}
+ return{ok:false,why}}
+function trayRule(){const n=S.n;const left=S.isBelt?S.belt.filter(x=>x.it&&x.it.o==='goc').map(x=>x.it):S.tray.filter(x=>x.o==='goc');
+ const all=(n<=6&&n!==5)||n>=17;const bad=left.filter(x=>all||'NKDL'.includes(x.k));
+ return bad.length?'Còn '+[...new Set(bad.map(x=>NAME[x.k].toLowerCase()))].join(', ')+' trong khay bắt buộc phải dùng.':''}
+$('#check').onclick=()=>{if(S.done)return;S.hand=null;S.kim=false;drawT();
+ const res=run();let why=res.ok?'':res.why;
+ if(res.ok){const tr=trayRule();if(tr)why=tr}
+ if(res.ok&&!why&&S.n===12){const at=(t,id)=>{const c='ABCDE'.indexOf(id[0]),r=+id[1]-1;return S.b[r][c]&&S.b[r][c].t===t};
+  if(!(at('N','C4')&&at('K','D4')&&at('D','E2')))why='Đèn sáng nhưng thứ tự linh kiện chưa khớp sơ đồ (nguồn C4, công tắc D4, điốt E2).'}
+ if(why){litSet.clear();drawB();say('💡 Đèn chưa sáng.<span class="why">Lý do (chỉ hiện cho người test): '+esc(why)+'</span>','bad');return}
+ litSet=res.set;drawB();$('#board').classList.add('lit');S.done=true;
+ const sec=(performance.now()-S.t0)/1000,lim=L().time;const s2=sec<=lim,s3=S.hint===1;
+ $('#wst').innerHTML='★'+(s2?'★':'<i>★</i>')+(s3?'★':'<i>★</i>');
+ $('#wl').innerHTML=`<li>★1 Qua màn ✔</li><li>★2 Trong ${lim} giây: ${s2?'✔':'✘'} (${sec.toFixed(1)} giây)</li><li>★3 Không dùng Gợi ý: ${s3?'✔':'✘'}</li>`;
+ setTimeout(()=>{$('#win').classList.add('on');$('#next').focus()},700);
+ const st=JSON.parse(sessionGet()||'{}');st[S.n]=Math.max(st[S.n]||0,1+s2+s3);sessionSet(JSON.stringify(st));lvBtns()};
+function sessionGet(){try{return localStorage.getItem('diendom-stars')}catch(e){return null}}
+function sessionSet(v){try{localStorage.setItem('diendom-stars',v)}catch(e){}}
+$('#again').onclick=()=>{$('#win').classList.remove('on');$('#board').classList.remove('lit');litSet.clear();load(S.n)};
+$('#next').onclick=()=>{$('#win').classList.remove('on');$('#board').classList.remove('lit');litSet.clear();load(Math.min(20,S.n+1))};
+$('#reset').onclick=()=>{$('#board').classList.remove('lit');litSet.clear();load(S.n)};
+$('#hint').onclick=()=>{if(S.done||!S.hint)return;
+ for(let r=0;r<S.R;r++)for(let c=0;c<S.C;c++){const p=S.b[r][c],a=S.ans[r][c];
+  const same=(!p&&!a)||(p&&a&&p.t===a.t&&ends(p)===ends(a)&&(!a.dir||p.r===a.r)&&!(p.open&&a.t==='K'));
+  if(!same){S.hint=0;$('#hint').disabled=true;$('#hint').textContent='💡 Đã dùng gợi ý';
+   const el=document.querySelector(`.c[data-r="${r}"][data-c="${c}"]`);el.classList.add('hint');
+   const id='ABCDEFGH'[c]+(r+1);say(`Gợi ý: xem lại ô ${id}`+(a?` – ở đây cần ${NAME[a.t].toLowerCase()}.`:' – ô này nên để trống.'));
+   if(a){const old=el.innerHTML;el.classList.add('ghost');el.innerHTML='<span class="lb">'+id+'</span>'+svg(a,symOn(a.t,true));setTimeout(()=>{el.classList.remove('ghost','hint');drawB()},2200)}
+   return}}
+ say('Bàn đã khớp đáp án, hãy bấm Kiểm tra.')};
+// ---------- sơ đồ / đáp án
+function grid(el,mask){el.style.gridTemplateColumns=`repeat(${S.C},minmax(0,1fr))`;el.style.maxWidth=(S.C*44)+'px';
+ el.innerHTML=S.ans.map((row,r)=>row.map((a,c)=>{const id='ABCDEFGH'[c]+(r+1);if(mask&&mask.includes(id))return`<div class="c mask"></div>`;
+  return`<div class="c${a&&a.t==='X'?' x':''}">${a&&a.t!=='X'?svg(a,true):''}</div>`}).join('')).join('')}
+function schem(){const n=S.n,card=$('#schCard'),btn=$('#schem');card.hidden=true;btn.hidden=true;clearTimeout(S.st);
+ if(n===12){card.hidden=false;grid($('#sch'));$('#schNote').textContent='Sơ đồ ký hiệu luôn hiện bên cạnh.'}
+ if(n===14){card.hidden=false;grid($('#sch'),['B1','D4']);$('#schNote').textContent='Sơ đồ nhòe: che B1 (nguồn) và D4 (LED).'}
+ if(n===13){card.hidden=false;grid($('#sch'));$('#schNote').textContent='Sơ đồ hiện 3 giây rồi ẩn.';S.sch=1;S.st=setTimeout(hideS,3000)}}
+function hideS(){$('#schCard').hidden=true;if(S.n===13&&S.sch>0){$('#schem').hidden=false;$('#schem').textContent='Xem lại sơ đồ (1)'}}
+$('#schem').onclick=()=>{if(S.sch<=0)return;S.sch=0;$('#schem').hidden=true;$('#schCard').hidden=false;S.st=setTimeout(()=>{$('#schCard').hidden=true},3000)};
+$('#showAns').onchange=e=>{$('#ansBox').hidden=!e.target.checked;if(e.target.checked)grid($('#ansG'))};
+// ---------- level buttons
+function lvBtns(){const st=JSON.parse(sessionGet()||'{}');$('#lvs').innerHTML=LV.map(l=>`<button title="${esc(l.title)}" class="${S.n===l.n?'on':''}" data-n="${l.n}">${l.n}<span class="s">${st[l.n]?'★'.repeat(st[l.n]):''}</span></button>`).join('')}
+$('#lvs').onclick=e=>{const b=e.target.closest('button');if(b){$('#board').classList.remove('lit');litSet.clear();load(+b.dataset.n);lvBtns()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.hand=null;S.kim=false;drawT();$('#win').classList.remove('on')}});
+S.n=1;lvBtns();load(1);lvBtns();
+window.__T={get S(){return S},run,load,parse,trayRule};
+}
+</script>
+</body>
+</html>

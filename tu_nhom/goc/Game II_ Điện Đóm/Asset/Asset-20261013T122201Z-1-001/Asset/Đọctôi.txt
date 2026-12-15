@@ -1,0 +1,15 @@
+Cách đọc tên file: [TênVậtDụng]_[ThôngSố/BiếnThể]_[HướngXoay]_[TrạngThái]
+
+
+Trong đó
+- [HướngXoay] bao gồm:
+    Trên
+    Dưới
+    Trái
+    Phải
+    Ngang
+    Dọc
+Các đặt thứ tự các hướng từ trên xuống dưới, từ trái sang phải.
+    
+*updating...*
+**🙏 xin hãy đặt tên bằng Tiếng Việt**

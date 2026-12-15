@@ -1,0 +1,12 @@
+# Chỗ làm việc của Claude (bản xuất, bản lưu, ảnh chụp): chỉ đưa bot lên
+_x/*
+!_x/bot/
+
+# Nhạc gốc 181 MB, quá giới hạn 100 MB của GitHub (game dùng bản đã cắt trong assets/amthanh/)
+tu_nhom/goc/Music&Sound/Background_Music.mp3
+
+# File tạm
+*.autosave
+*.bak-*
+Thumbs.db
+desktop.ini
