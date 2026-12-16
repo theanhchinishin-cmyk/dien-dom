@@ -1,10 +1,11 @@
 # Đưa lời thoại từ tools/noidung/man_moi.py vào Đóm.json. Chạy lại bao nhiêu lần cũng được (đóng GDevelop trước):
 #   python -I -X utf8 tools/ap_loi_thoai.py
 # Sửa lời: sửa man_moi.py (hoặc nhận file Word nhóm sửa rồi chép câu vào man_moi.py), chạy script này,
-# rồi chạy tools/xuat_loi_thoai_dot10.py để xuất lại file Word.
+# Câu hỏi trắc nghiệm sau khi thắng (đợt 31) cũng ở man_moi.py (TRAC_NGHIEM).
+# (Các script xuất lời ra Word cho nhóm sửa là bản cũ, nằm ở tools/da_chay/xuat_loi_thoai_*.py.)
 import json, shutil, sys
 sys.path.insert(0, 'tools/noidung')
-from man_moi import MAN, BAO_LOI, SO_TAY, HUONG_DAN, CAU_CHUNG
+from man_moi import MAN, BAO_LOI, SO_TAY, CAU_CHUNG, TRAC_NGHIEM
 
 P = sys.argv[1] if len(sys.argv) > 1 else 'Đóm.json'   # đối số: chạy thử trên bản sao
 d = json.load(open(P, encoding='utf8'))
@@ -29,20 +30,18 @@ def dat_thoai(evs, cau, *dau_hieu, so=1):
 DL = next(v for v in d['variables'] if v['name'] == 'DuLieuLevel')
 def gan(st, ten, gt):
     c = next(c for c in st['children'] if c['name'] == ten); c['value'] = gt
-TRUONG = {'Ten': 'Ten', 'MoDau': 'MoDau', 'GoiY1': 'GoiY1', 'GoiY2': 'GoiY2', 'GoiY3': 'GoiY3', 'GiaiThich': 'LoiGiaiThichKiHieu',
-          'YeuCauTat': 'YeuCauTat', 'YeuCauBat': 'YeuCauBat', 'YeuCauXong': 'YeuCauXong', 'SoTayTieuDe': 'SoTayTieuDe', 'SoTayNoiDung': 'SoTayNoiDung'}
+# đợt 31: GoiY1-3, YeuCau... không còn trong game (gợi ý đọc đáp án DapAn); NhiemVu, BaiHoc không còn ai đọc
+TRUONG = {'Ten': 'Ten', 'MoDau': 'MoDau', 'GiaiThich': 'LoiGiaiThichKiHieu', 'SoTayTieuDe': 'SoTayTieuDe', 'SoTayNoiDung': 'SoTayNoiDung'}
 for n, m in MAN.items():
     st = next(c for c in DL['children'] if c['name'] == 'L%d' % n)
     for k, ten in TRUONG.items():
         gan(st, ten, m.get(k, ''))
-    gan(st, 'NhiemVu', m['MoDau']); gan(st, 'BaiHoc', m['Ten'])
-gan(next(c for c in DL['children'] if c['name'] == 'L0'), 'MoDau', HUONG_DAN[0])
 
 # 2. Đóm báo lỗi khi bấm Kiểm tra
 TB = ext('Đóm thông báo')
 for ma, cau in BAO_LOI.items():
-    dat_thoai(TB, cau, 'KiemTraNgam, =, 0', 'KetQua, =, "%s")' % ma)
-dat_thoai(TB, CAU_CHUNG['THANG'], 'KetQua, =, "OK")', 'CoYeuCauBatTat, =, 0', 'thang_cho')
+    dat_thoai(TB, cau, 'StringVariable(KetQua, =, "%s")' % ma, 'TextObject::String(TxtThoai')
+dat_thoai(TB, CAU_CHUNG['THANG'], 'KetQua, =, "OK")', 'thang_cho')
 
 # 3. Câu chung khi chơi
 KT, KIM, XV = ext('Kéo thả'), ext('Kìm gỡ vật'), ext('Xoay vật')
@@ -53,14 +52,6 @@ dat_thoai(KIM, CAU_CHUNG['CO_SAN'], 'DangLac, =, 1')
 dat_thoai(XV, CAU_CHUNG['CO_SAN_XOAY'], 'DangLac, =, 1')   # đợt 26: xoay món có sẵn
 dat_thoai(KIM, CAU_CHUNG['CAM_KIM'], 'Create(, KimTheo')
 
-# 4. Màn hướng dẫn
-HD = ext('Màn hướng dẫn')
-# Đợt 19: mạch hướng dẫn 3×3, bỏ bước công tắc nên các bước là 1, 2, 3, 5; câu cuối là khi đèn sáng.
-for i, cau in zip((1, 2, 3, 5), HUONG_DAN[:4]):
-    dat_thoai(HD, cau, 'NumberVariable(BuocHD, =, %d)' % i, 'BuocHDCu, !=, %d' % i)
-dat_thoai(HD, HUONG_DAN[4], 'TrangThaiGame, =, "thang_cho"')
-# đợt 26: gợi ý kiểu demo (dò ô sai), không còn câu KHONG_GOI_Y
-
 # 5. Sổ tay
 ST = next(v for v in d['variables'] if v['name'] == 'SoTayTrang')
 for trang, t in zip(ST['children'], SO_TAY):
@@ -70,6 +61,19 @@ for trang, t in zip(ST['children'], SO_TAY):
     for o, (man, cau) in zip(gc['children'], t['GhiChu']):
         assert next(c for c in o['children'] if c['name'] == 'Man')['value'] == man
         gan(o, 'Cau', cau)
+
+# 6. Câu hỏi trắc nghiệm: viết lại cả biến toàn cục TracNghiem (thêm, bớt màn trong TRAC_NGHIEM là game đổi theo)
+def chu(s): return {'name': '', 'type': 'string', 'value': s}
+TN = next(v for v in d['variables'] if v['name'] == 'TracNghiem')
+TN['children'] = []
+for n, c in TRAC_NGHIEM.items():
+    assert len(c['LuaChon']) == 3 and len(c['GiaiThich']) == 3 and c['Dung'] in (0, 1, 2), n
+    assert c['GiaiThich'][c['Dung']].startswith('Đúng rồi'), n
+    TN['children'].append({'name': 'L%d' % n, 'type': 'structure', 'children': [
+        {'name': 'Hoi', 'type': 'string', 'value': c['Hoi']},
+        {'name': 'LuaChon', 'type': 'array', 'children': [chu(x) for x in c['LuaChon']]},
+        {'name': 'Dung', 'type': 'number', 'value': c['Dung']},
+        {'name': 'GiaiThich', 'type': 'array', 'children': [chu(x) for x in c['GiaiThich']]}]})
 
 json.dump(d, open(P, 'w', encoding='utf8'), ensure_ascii=False, indent=2)
 print('đã đưa lời thoại vào game')

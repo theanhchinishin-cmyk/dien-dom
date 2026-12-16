@@ -1,4 +1,4 @@
-# Những điều cần hỏi lại (cập nhật 15/12, đợt 30)
+# Những điều cần hỏi lại (cập nhật 16/12, đợt 31)
 
 Chỉ giữ những câu **còn mở**. Câu đã trả lời hoặc không còn đúng (vì bộ 15 màn cũ đã thay) đã bỏ.
 Bản cũ đầy đủ (nhật ký từ 14/10) cất ở `luu_tru/ghi_chu_cu/HOI_LAI_SAU.cu-1911.md`.
@@ -17,45 +17,53 @@ Bản cũ đầy đủ (nhật ký từ 14/10) cất ở `luu_tru/ghi_chu_cu/HOI
 4. **Ô không chỉnh sửa** (hình Thắng gửi 13/12): Claude lót ô này dưới mọi mảnh cố định (không gỡ, không xoay được), trừ ô cấm, giống chấm trắng trong bản demo. Vì mảnh đặt sẵn nào không có ô này là gỡ được, ở các màn có dây lỗi đặt sẵn (ví dụ màn 4, 8, 13, 18) người chơi có thể nhìn ô nền mà đoán dây lỗi. Nhóm thấy lộ quá thì bảo, Claude tắt vòng "For each" cuối trong External Events `Nền ô` là bỏ.
 5. **Câu Đóm nhắc sau khi sửa mạch** (đợt 30, câu tạm Claude viết): người chơi bấm KIỂM TRA bị báo lỗi, sau đó đổi mạch (lắp, gỡ, xoay) thì câu báo lỗi cũ được thay bằng "Sửa xong rồi thì cậu bấm KIỂM TRA lại nhé". Nhóm muốn câu khác thì gửi, Claude thay trong External Events `Tắt đèn khi mạch đổi`.
 6. **Hình bảng Cài đặt** (đợt 30): Claude ghép từ hình có sẵn của nhóm, không vẽ mới: bảng thắng làm khung, nền khay làm rãnh, đoạn dây vàng làm thanh, bóng đèn mới làm nút kéo, nút Gợi ý / Kiểm tra gốc viết chữ "CÀI ĐẶT" / "XONG" bằng font Grian (`assets/caidat/`). Nhóm có hình riêng cho thanh kéo, nút Cài đặt thì gửi, Claude chép đè đúng tên.
+7. **Câu hỏi trắc nghiệm** (đợt 31, bản tạm Claude viết): 9 câu sau lần thắng đầu ở màn 1, 6, 7, 9, 10, 11, 12, 13, 14, nằm trong `tools/noidung/man_moi.py` (mục `TRAC_NGHIEM`, mỗi câu có 3 lựa chọn và lời Đóm giải thích cho từng lựa chọn). Nhóm đọc lại kiến thức và giọng văn; sửa xong chạy `tools/ap_loi_thoai.py`.
+8. **Câu báo lỗi mới** (đợt 31, bản tạm): câu nào cũng nói thêm vì sao sai (ví dụ "Công tắc đang tắt nên mạch bị ngắt, cậu chạm vào để bật nhé"). Màn 12 trở đi (công tắc trên bản vẽ) nói "đang mở … để đóng". Câu ở `man_moi.py` (`BAO_LOI`); ba câu ghép tên món (pin ngược, dây đi ngược, khay còn đồ) nằm thẳng trong sheet `Đóm thông báo`.
+9. **Hình nút SỔ TAY và QUAY LẠI** (đợt 31): Claude ghép từ thân nút Gợi ý và nút Menu của nhóm, chữ font Grian (`assets/nut/d31_nut_sotay.png`, `d31_nut_quaylai.png`). Nhóm có hình riêng thì chép đè đúng tên.
 
 ## Đã chốt với nhóm (ghi lại để khỏi hỏi lại)
 
 - 20 màn theo `tu_nhom/Final_20_Level_Điện_Đóm.xlsx` (13/12). Giữ điều khiển của game (kéo thả, chuột phải xoay, chỉ gỡ bằng kìm), không theo demo; không có màn hướng dẫn; bảng tổng vẫn 8×5, mạch mỗi màn to dần (3×3 → 5×4 → 5×5).
 - **Không làm:** hạt sáng, nút "Thử mạch" (giữ nút KIỂM TRA của nhóm), xoay ngược. (Sao và đồng hồ màn 8 nay làm theo Excel Final.)
 - Gợi ý: mỗi màn 1 lần, kiểu demo (ô sai đầu tiên nháy khung vàng, hiện mờ mảnh đúng 2 giây, Đóm nói cần gì). Dùng rồi thì Làm lại cũng không lấy lại.
-- Màn hướng dẫn mạch 3×3: kéo pin, xoay pin, gỡ dây thừa bằng kìm, bấm KIỂM TRA (bỏ bước công tắc).
+- Không có màn hướng dẫn (bỏ khỏi đường chơi từ đợt 26, scene `HuongDan` xoá hẳn ở đợt 31).
+- Người chơi chỉ biết đúng sai sau khi bấm KIỂM TRA; không báo trước (người dùng dặn 16/12).
+- Câu hỏi trắc nghiệm (đợt 31, người dùng chọn): chỉ ở màn có đồ hoặc kiến thức mới, chỉ lần thắng đầu, không tính sao; chọn sai thì Đóm giải thích vì sao rồi cho chọn lại.
+- Nút SỔ TAY trong màn (đợt 31): cùng hàng Gợi ý, Làm lại; bấm thì màn tạm dừng (đồng hồ ★2 cũng dừng), Sổ tay có nút QUAY LẠI về đúng màn, mạch đang lắp còn nguyên.
 - Sổ tay: chỉ hiện đồ đã nhận; nhận đồ khi thắng màn ngay trước màn có đồ đó (như nhận cây mới trong game). Bảng thắng ghi "Đã cập nhật Sổ tay", có nút SỔ TAY và báo "Đồ mới cho màn sau".
 - Lời thoại: câu ngắn khoảng 1 dòng, không dấu chấm cuối câu; công tắc thật nói bật/tắt, công tắc trên bản vẽ nói đóng/mở.
 - Chỉ dùng hình của nhóm; thiếu thì để ô tạm và ghi danh sách. Kí hiệu (điốt, LED) Claude vẽ theo hình tham khảo của nhóm.
 - Ô cấm dùng hình nhóm gửi 13/12 (ô có dấu X; trước đó là ô xám trơn, không cây, bàn, ghế). Nguồn điện dùng pin có sẵn. Thẻ kí hiệu dùng chung kiểu cũ, màn 9 không có thẻ riêng. (Ô xám giữa màn 1 đã bỏ từ đợt 28.)
 
 - Nhạc nền (Thắng gửi 13/12): Menu, Sổ tay, Chọn màn dùng bản menu; màn thường một bản; màn băng chuyền (5, 10, 15) một bản riêng. Đổi scene mà vẫn cùng bản thì nhạc chạy tiếp.
-- Cài đặt (đợt 30, người dùng chọn): nút CÀI ĐẶT ở Menu (góc trên phải) và trong mọi màn chơi (cạnh nút CHỌN MÀN); bảng có hai thanh kéo Nhạc nền, Tiếng hiệu ứng; mở bảng thì game dừng. Không làm xoay bằng chạm (người dùng không cần).
+- Cài đặt (đợt 30, người dùng chọn): nút CÀI ĐẶT ở Menu (góc trên phải), bản đồ chọn màn (thêm ở đợt 31, cạnh nút VỀ MENU) và trong mọi màn chơi (cạnh nút CHỌN MÀN); bảng có hai thanh kéo Nhạc nền, Tiếng hiệu ứng; mở bảng thì game dừng. Không làm xoay bằng chạm (người dùng không cần).
 - Đồ lấy từ khay nằm đúng hướng hình trong khay (đợt 30): pin thật đứng dọc, pin kí hiệu nằm ngang, điốt và LED (thật, kí hiệu) nằm ngang như hình trong khay, bóng đèn nằm ngang (hiện chưa màn nào có bóng đèn trong khay).
 - Băng chuyền màn 5, 10, 15 xáo trộn mỗi lần vào màn, món cùng loại rải đều quanh vòng băng (đợt 30).
 - Ba nhà bản đồ mới Thắng gửi 13/12 (`tu_nhom/goc/drive_15-12/hinh/Des Game Điện Đóm (23)`, `(24)`, `(25)`) **không dùng**: người dùng dặn giữ nguyên chỗ chọn màn (15/12); ở đó chỉ đổi nhạc.
 
 ## Giới hạn đã biết (chưa sửa, ít gặp)
 
-- Một lần bấm KIỂM TRA mà mạch dính hai lỗi cùng lúc thì Đóm báo đúng lỗi ưu tiên, nhưng ô nháy đỏ có thể là ô của lỗi kia.
 - Vòng kiểm tra dừng ở lỗi gặp đầu tiên tính từ cực + của pin, nên có lúc báo lỗi phía trước trong khi lỗi người chơi đang để ý nằm phía sau.
 
 ## Ghi nhớ khi sửa game
 
 - **Đóng GDevelop trước khi chạy script sửa `Đóm.json`**, mở lại sau khi xong (GDevelop đang mở mà lưu sẽ đè mất phần sửa). Chép `Đóm.json` vào `_x/sao_luu/` trước khi sửa.
 - Dữ liệu 20 màn: sửa Excel, chạy `tools/excel_15_level.py` (viết lại `tools/noidung/man_moi.py`; lời Đóm tạm nằm trong script này), rồi `tools/ap_loi_thoai.py`. Các bước chi tiết trong `tools/README.md`.
-- Kiểm tra: `tools/kiem_tra_man_moi.py` (mô phỏng mạch 20 màn), bot `_x/bot/test_d26.mjs` (chơi thật 20 màn trong trình duyệt, trên bản xuất `_x/build/`), `_x/bot/do_nhac_hinh.mjs` (nhạc từng scene, ô không chỉnh sửa, hình đèn và ô cấm), `_x/bot/test_d30.mjs` (bảng Cài đặt, lưu âm lượng, câu nhắc kiểm tra lại, hướng đồ lấy từ khay, xáo trộn băng chuyền).
+- Kiểm tra: `tools/kiem_tra_man_moi.py` (mô phỏng mạch 20 màn), bot `_x/bot/test_d26.mjs` (chơi thật 20 màn trong trình duyệt, trên bản xuất `_x/build/`), `_x/bot/do_nhac_hinh.mjs` (nhạc từng scene, ô không chỉnh sửa, hình đèn và ô cấm), `_x/bot/test_d30.mjs` (bảng Cài đặt, lưu âm lượng, câu nhắc kiểm tra lại, hướng đồ lấy từ khay, xáo trộn băng chuyền), `_x/bot/test_d31.mjs` (Cài đặt ở bản đồ, nút Sổ tay trong màn, câu hỏi trắc nghiệm, ô nháy đỏ khi có hai lỗi, câu báo lỗi công tắc), `_x/bot/chup_kiemtra.mjs` (ghi lại kết quả KIỂM TRA, gợi ý của 20 màn để so trước và sau khi sửa code), `_x/bot/chup_man.mjs` (chụp các màn), `_x/bot/chup_hinh.mjs` (ghi hình và màu mọi món ở 20 màn để so trước và sau khi sửa code).
+- Ý nghĩa từng biến: `tai_lieu/BANG_BIEN.md` (cũng nằm trong các comment "BẢNG BIẾN" đầu sheet `Sự kiện chung các màn`). Thêm biến mới thì ghi vào cả hai chỗ.
 - Âm lượng: mọi lệnh phát nhạc dùng biến toàn cục `AmLuongNhac`, mọi lệnh phát tiếng dùng `AmLuongHieuUng` (đợt 30). Thêm tiếng mới thì để âm lượng là `AmLuongHieuUng`, đừng gõ số 100. Bản xuất cho bot phải bắt đầu ở Menu (`"firstLayout":"Menu"` trong `_x/build/data.js`).
 
 ## Thư mục (dọn ngày 15/12)
 
 - `Đóm.json`: game, mở bằng GDevelop. `assets/`: mọi hình, tiếng, font, video game dùng (video nền ở `assets/video/`).
 - `tu_nhom/`: đồ nhóm gửi (Excel 20 màn, bản demo, Worksheet). `tu_nhom/goc/`: hình, nhạc gốc nhóm tải về (đồ Thắng gửi 13/12 ở `tu_nhom/goc/drive_15-12/`); game dùng bản chép trong `assets/`.
-- `tai_lieu/`: góp ý của các nhóm khác (`Nhóm 6.xlsx`), nguồn hình và font (`CREDITS.md`), báo cáo 2 lượt chơi thử (`choi_thu/`).
+- `tai_lieu/`: góp ý của các nhóm khác (`Nhóm 6.xlsx`), nguồn hình và font (`CREDITS.md`), báo cáo 2 lượt chơi thử (`choi_thu/`), bảng biến (`BANG_BIEN.md`).
 - `tools/`: script sửa game. `luu_tru/`: file cũ đã có bản mới thay, và 113 hình game không dùng; cần thì vẫn mở được.
-- `_x/`: chỗ làm việc của Claude: bot (`bot/`), bản xuất mới nhất (`build/`), 5 bản lưu `Đóm.json` (`sao_luu/`: trước đợt 26, trước đợt 28, trước khi dọn, trước đợt 29, trước đợt 30). Chỗ cũ và chỗ mới của từng file đã dời: `_x/don_dep_15-12.txt`.
+- `_x/`: chỗ làm việc của Claude: bot (`bot/`), bản xuất mới nhất (`build/`), bản lưu `Đóm.json` (`sao_luu/`: trước đợt 26, 28, 29, 30, trước khi dọn, và trước từng bước của đợt 31), việc của đợt 31 (`d31/`). Chỗ cũ và chỗ mới của từng file đã dời: `_x/don_dep_15-12.txt`.
 
 ## Nhật ký gần đây (tóm tắt)
+
+- **Đợt 31 (16/12):** người dùng giao 5 việc rồi đi ngủ (chọn: gọn code nhưng giữ cách chơi; câu hỏi ở màn có đồ hoặc kiến thức mới; sai thì Đóm giải thích, chọn lại; xong thì đẩy lên). (1) Sửa lỗi hai lỗi cùng lúc thì ô nháy đỏ không khớp câu Đóm nói (biến LinhKien.Loi). (2) Câu báo lỗi nói cả vì sao sai; 9 câu hỏi trắc nghiệm sau lần thắng đầu ở màn 1, 6, 7, 9–14 (man_moi.py TRAC_NGHIEM, biến toàn cục TracNghiem; không mất sao; sao chỉ lưu sau khi trả lời đúng và bấm HIỂU RỒI). (3) Nút CÀI ĐẶT ở bản đồ; nút SỔ TAY trong màn cạnh Gợi ý, Làm lại (PushScene, nút QUAY LẠI về đúng màn, mạch giữ nguyên; biến SoTayTuMan). (4) Âm thanh: người dùng tự làm. (5) Gọn code chỉ còn event: bỏ nhánh event không bao giờ chạy, gộp event giống nhau, thay 2 khối JavaScript (dò ô gợi ý, xáo băng chuyền) bằng event, bỏ 41 biến + 3 biến LinhKien + 6 object không dùng, xoá scene HuongDan, viết lại chú thích bằng lời thường, thêm BẢNG BIẾN (chú thích đầu "Sự kiện chung các màn" và `tai_lieu/BANG_BIEN.md`). Số đếm trước → sau: event 822 → 615, điều kiện 1173 → 803, hành động 1698 → 1236, JavaScript 2 → 0, biến (toàn cục + màn) 159 → 126, scene 24 → 23. So trước/sau bằng bot tìm ra 2 chỗ gọn code làm đổi cách chơi, đã sửa: câu gợi ý công tắc ("bật, tắt đèn" màn 1–11, "đóng, mở mạch" từ màn 12) và băng chuyền rải đều món cùng loại như đợt 30 (giờ bằng event "Lặp cho mỗi OKhay" sắp theo OKhay.Khoa). Lỗi tìm được khi thử: bấm HIỂU RỒI ở câu hỏi lọt sang nút CHỌN MÀN của bảng thắng vừa hiện cùng khung hình (đã đặt event đóng câu hỏi sau event hiện bảng thắng). Kiểm tra trên bản xuất mới: test_d31 mọi mục ĐẠT; test_d26 20/20 màn OK; test_d30 qua (băng màn 15 hai điốt nằm xa nhau); do_nhac_hinh đúng cả 20 màn; chup_kiemtra 447 lần KIỂM TRA giống hệt bản cũ (chỉ khác chữ câu báo lỗi), gợi ý giống hệt (chỉ 1 dòng màn 13 do thẻ giới thiệu hiện chậm); chup_hinh hình và màu mọi món trên bảng giống hệt (chỉ khác món đang thấy trên băng, vì băng xáo ngẫu nhiên); chụp 20 màn xem bằng mắt ổn. Script `tools/da_chay/dot31_*.py`, bản lưu `_x/sao_luu/Dom.before-dot31*.json`. Skill ponytail chỉ đọc cách viết trên GitHub, chưa cài.
 
 - **Đợt 30 (15/12):** người dùng hỏi "có thể cải thiện gì" rồi chọn 4 việc. (1) **Cài đặt**: nút CÀI ĐẶT ở Menu và trong 20 màn, bảng có thanh kéo Nhạc nền (mặc định 35%) và Tiếng hiệu ứng (mặc định 100%), kéo bóng đèn dọc sợi dây vàng hoặc bấm thẳng lên thanh; thả chuột là lưu vào bộ nhớ máy, mở game lại vẫn nhớ; trong màn, mở bảng thì game dừng (TrangThaiGame = "caidat", đồng hồ cũng dừng), bấm XONG hoặc Esc thì chơi tiếp. External Events mới `Cài đặt`, 9 object toàn cục (tên bắt đầu bằng CD, NutCaiDat, NutCDXong), 3 hình ghép trong `assets/caidat/`. (2) **Câu báo lỗi cũ**: đổi mạch sau khi bị báo lỗi thì Đóm nói "Sửa xong rồi thì cậu bấm KIỂM TRA lại nhé" (biến màn `LoiVuaBao`). (3) **Xáo trộn băng chuyền** màn 5, 10, 15 (đoạn JavaScript trong `Khởi tạo`). (4) **Hướng đồ lấy từ khay** khớp hình trong khay: pin thật 0, pin kí hiệu 3, điốt thật 1, điốt kí hiệu 3, LED 3, bóng đèn 1 (trước đây pin luôn nằm ngang, điốt và LED luôn dọc). Bot: `test_d26` 20/20 màn thắng; `test_d30` qua cả 5 phần. Script `tools/da_chay/dot30_caidat_va_sua.py`, bản lưu `_x/sao_luu/Dom.before-dot30.json`.
 

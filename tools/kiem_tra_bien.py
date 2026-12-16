@@ -3,7 +3,7 @@
 import json, re, collections
 d = json.load(open('Đóm.json', encoding='utf8'))
 glob = {v['name']: v for v in d['variables']}
-scenes = [l for l in d['layouts'] if l['name'].startswith('Level') or l['name'] == 'HuongDan']
+scenes = [l for l in d['layouts'] if l['name'].startswith('Level')]
 def tim(evs, ex):
     for e in evs:
         yield ex, e; yield from tim(e.get('events', []), ex)

@@ -10,3 +10,4 @@ tu_nhom/goc/Music&Sound/Background_Music.mp3
 *.bak-*
 Thumbs.db
 desktop.ini
+__pycache__/

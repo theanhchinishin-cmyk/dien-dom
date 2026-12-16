@@ -51,12 +51,14 @@ const mon = (loai, huong) => ev(`(() => { const o = ${SC}.getObjects('OKhay').fi
 const choMon = async (loai, huong) => { for (let i = 0; i < 240; i++) { const p = await mon(loai, huong); if (p) return p; await sleep(250); } return null; };
 const sao = n => GV(`Sao`).then(() => ev(`window.__g.getVariables().get('Sao').getChild('L${n}').getAsNumber()`));
 const kt2 = async () => { await kiemtra(); await sleep(700); return [await V('KetQua'), await V('TrangThaiGame'), await thoai()].join(' | '); };
-const thang = async () => { for (let i = 0; i < 12 && (await V('TrangThaiGame')) !== 'thang'; i++) await sleep(300); return V('TrangThaiGame'); };
+// đợt 31: thắng lần đầu ở màn có câu hỏi trắc nghiệm thì bot chọn đáp án đúng rồi bấm HIỂU RỒI
+const traLoi = async () => { const r = await ev(`(() => { const s = ${SC}; const ma = s.getVariables().get('MaMan').getAsString(); const dung = window.__g.getVariables().get('TracNghiem').getChild(ma).getChild('Dung').getAsNumber(); const o = s.getObjects('NenLuaChon').find(o => o.getVariables().get('So').getAsNumber() === dung); return o ? [Math.round(o.getX() + o.getWidth() / 2), Math.round(o.getY() + o.getHeight() / 2)] : null })()`); if (r) { await click(r[0], r[1]); await sleep(500); } const p = await tam('NutDaHieu'); if (p) { await click(p[0], p[1]); await sleep(500); } };
+const thang = async () => { for (let i = 0; i < 20; i++) { const t = await V('TrangThaiGame'); if (t === 'thang') break; if (t === 'cauhoi') await traLoi(); await sleep(300); } return V('TrangThaiGame'); };
 
 // 1. Menu -> bản đồ (không còn màn hướng dẫn)
 await ev(`window.__g.getSceneStack().replace('Menu', true)`); await sleep(2500);
 const np = await tam('NutPlay'); await click(np[0], np[1]); await sleep(2000);
-console.log('1. Bấm CHƠI ->', await ev(`${SC}.getName()`), '| nút Hướng dẫn trên bản đồ:', await dem2('NutHuongDan'));
+console.log('1. Bấm CHƠI ->', await ev(`${SC}.getName()`), '| nút Cài đặt trên bản đồ:', await dem2('NutCaiDat'));
 
 // 2. Màn 1 chơi tay: kéo dây thẳng vào B1, thử chuột phải (không xoay), kìm cất đi
 await vao('Level1', 1); await sleep(500);

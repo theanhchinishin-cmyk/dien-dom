@@ -995,20 +995,19 @@ MAN = {1: {'Ten': 'Lắp dây',
       'DungHet': 'tat_ca'}}
 
 # Câu Đóm nói khi bấm Kiểm tra (theo mã KetQua). Mã nào không có ở đây thì giữ câu cũ trong game.
-BAO_LOI = {
-    'DAY_THUA': 'Vẫn còn dây cong thừa giữa mạch, cậu dùng kìm gỡ ra nhé',  # chỉ ở màn hướng dẫn
-    'TRONG': 'Bảng còn trống, cậu kéo đồ từ khay lên trước nhé',
-    'E1': 'Mạch còn hở ở ô viền đỏ, cậu xem dây đã nối tới chưa',
-    'E3': 'Chập mạch rồi đó, trong mạch phải có đèn chứ không chỉ có pin',
-    'E4': 'Đèn LED đang ngược chiều, cậu xoay lại cho đúng nhé',
-    'DIOT_NGUOC': 'Điốt bị ngược nên chặn dòng điện, cậu xoay lại cho đúng chiều nhé',
-    'E8': 'Chưa có pin thì đèn không sáng, cậu lắp pin vào trước nhé',
-    'SW_OFF': 'Công tắc chưa bật nên đèn chưa sáng, cậu chạm vào để bật nhé',
-    'THUA_NGUON': 'Có pin rồi, thêm nữa là thừa, cậu lấy bớt ra nhé',
-    'SAI_SO_DO': 'Đèn sáng rồi nhưng chưa giống sơ đồ, cậu đặt lại cho đúng chỗ nhé',
-    'DEN_NGOAI': 'Đèn ở ô viền đỏ chưa nằm trong vòng mạch, cậu nối nó vào nhé',   # đợt 25
-    'CT_NGOAI': 'Công tắc ở ô viền đỏ chưa nằm trong vòng mạch, cậu nối vào nhé',
-    'DEN_KHAY': 'Khay còn đèn chưa lắp, đèn nào cũng phải sáng mới xong nhé',
+BAO_LOI = {   # đợt 31: câu nào cũng nói thêm vì sao (NGUOC_PIN, NGUOC_DAY, KHAY_CON ghép tên món nên đặt thẳng trong game)
+    'TRONG': 'Bảng còn trống nên chưa có mạch để kiểm tra, cậu kéo đồ từ khay lên nhé',
+    'E1': 'Mạch còn hở ở ô viền đỏ nên dòng điện chưa chạy hết vòng, cậu nối dây cho khớp nhé',
+    'E3': 'Chập mạch rồi, dòng điện chạy thẳng về pin mà không qua đèn nào, cậu nối đèn vào vòng mạch nhé',
+    'E4': 'Dòng điện đang vào đầu − của đèn LED nên đèn không sáng, cậu xoay lại cho đúng chiều nhé',
+    'DIOT_NGUOC': 'Điốt chỉ cho dòng điện đi một chiều mà đang bị ngược, cậu xoay lại cho đúng chiều nhé',
+    'E8': 'Chưa có pin thì không có nguồn điện cho đèn, cậu lắp pin vào trước nhé',
+    'SW_OFF': 'Công tắc đang tắt nên mạch bị ngắt, cậu chạm vào để bật nhé',   # màn 12 trở đi (kí hiệu): câu "đang mở ... để đóng" đặt trong game
+    'THUA_NGUON': 'Mạch chỉ cần một viên pin, pin thứ hai là thừa, cậu lấy bớt ra nhé',
+    'SAI_SO_DO': 'Đèn sáng rồi nhưng chưa giống sơ đồ, thợ điện phải lắp đúng bản vẽ, cậu đặt lại nhé',
+    'DEN_NGOAI': 'Đèn ở ô viền đỏ nằm ngoài vòng mạch nên không có dòng điện đi qua, cậu nối nó vào nhé',
+    'CT_NGOAI': 'Công tắc ở ô viền đỏ nằm ngoài vòng mạch nên không bật tắt được đèn, cậu nối nó vào nhé',
+    'DEN_KHAY': 'Khay còn đèn chưa lắp, màn này đèn nào cũng phải sáng, cậu lắp nốt nhé',
 }
 
 # Sổ tay của Đóm: 6 trang, thứ tự = thứ tự nhận đồ. MoKhoa = thắng màn này thì nhận đồ;
@@ -1050,15 +1049,6 @@ SO_TAY = [
                  (18, 'Nhiều điốt nối tiếp thì cái nào cũng phải đúng chiều')]),
 ]
 
-# Lời Đóm ở màn hướng dẫn (mạch 3×3): bước 1 kéo pin, 2 xoay pin, 3 gỡ dây thừa bằng kìm, 4 bấm Kiểm tra, 5 khi đèn sáng.
-HUONG_DAN = [
-    'Chào, tớ là Đóm! Cậu hãy kéo pin vào ô còn trống trong mạch',
-    'Bấm chuột phải vào pin để xoay cho khớp với mạch',
-    'Giữa mạch đang có sợi dây thừa, cậu dùng kìm gỡ nhé',
-    'Cậu bấm kiểm tra xem đèn sáng chưa nha',
-    'Đèn sáng rồi, giờ cùng tớ đi thắp sáng làng đêm nhé',
-]
-
 # Câu Đóm nói khi chơi (không thuộc màn nào). Khóa = mã trong file Word.
 CAU_CHUNG = {
     'THANG': 'Đèn sáng rồi, cảm ơn cậu nhiều nha',
@@ -1068,4 +1058,55 @@ CAU_CHUNG = {
     'CO_SAN_XOAY': 'Cái này có sẵn, không xoay được đâu',
     'CAM_KIM': 'Cậu kéo kìm tới món muốn gỡ rồi thả ra nhé',
     'KHONG_GOI_Y': 'Màn này không có gợi ý, cậu tự làm nhé, tớ tin cậu',
+}
+
+# Câu hỏi trắc nghiệm sau lần thắng đầu tiên ở màn có đồ hoặc kiến thức mới (đợt 31). Không tính sao.
+# Màn: Hoi = câu hỏi (ngắn, vừa một dòng), LuaChon = 3 lựa chọn A B C, Dung = lựa chọn đúng (0 = A, 1 = B, 2 = C),
+# GiaiThich = lời Đóm cho từng lựa chọn (tối đa 2 dòng): câu đúng mở đầu "Đúng rồi", câu sai "Chưa đúng ... cậu chọn lại nhé".
+TRAC_NGHIEM = {
+    1: dict(Hoi='Khi nào đèn trong mạch sáng?',
+            LuaChon=['Khi pin, dây và đèn nối thành một vòng kín', 'Khi chỉ nối dây vào một đầu pin', 'Khi đặt đèn thật gần pin'], Dung=0,
+            GiaiThich=['Đúng rồi, dòng điện phải chạy được một vòng từ cực + về cực − của pin',
+                       'Chưa đúng, nối một đầu thì dòng điện không có đường quay về pin, cậu chọn lại nhé',
+                       'Chưa đúng, gần hay xa không quan trọng, mạch có kín không mới quan trọng, cậu chọn lại nhé']),
+    6: dict(Hoi='Công tắc trong mạch dùng để làm gì?',
+            LuaChon=['Làm cho pin mạnh hơn', 'Nối hoặc ngắt mạch để bật, tắt đèn', 'Đổi chiều dòng điện'], Dung=1,
+            GiaiThich=['Chưa đúng, công tắc không thêm điện cho pin, cậu chọn lại nhé',
+                       'Đúng rồi, bật công tắc thì mạch kín, tắt công tắc thì mạch hở nên đèn tắt',
+                       'Chưa đúng, công tắc chỉ nối hoặc ngắt mạch, không đổi chiều dòng điện, cậu chọn lại nhé']),
+    7: dict(Hoi='Vì sao đèn LED lắp ngược không sáng?',
+            LuaChon=['Vì đèn LED lắp ngược bị cháy ngay', 'Vì dây nối với đèn LED quá ngắn', 'Vì dòng điện phải đi vào đầu + của đèn LED'], Dung=2,
+            GiaiThich=['Chưa đúng, lắp ngược thì đèn LED chỉ không sáng, xoay lại là sáng, cậu chọn lại nhé',
+                       'Chưa đúng, dây dài hay ngắn không làm đèn LED tắt, cậu chọn lại nhé',
+                       'Đúng rồi, đèn LED chỉ sáng khi dòng điện đi vào đầu + của nó']),
+    9: dict(Hoi='Điốt trong mạch có tác dụng gì?',
+            LuaChon=['Làm đèn sáng hơn', 'Chỉ cho dòng điện đi qua theo một chiều', 'Tự bật tắt mạch như công tắc'], Dung=1,
+            GiaiThich=['Chưa đúng, điốt không làm đèn sáng hơn, cậu chọn lại nhé',
+                       'Đúng rồi, điốt lắp ngược thì chặn dòng điện nên đèn không sáng',
+                       'Chưa đúng, điốt không bật tắt được, nó chỉ cho dòng điện đi một chiều, cậu chọn lại nhé']),
+    10: dict(Hoi='Dòng điện trong mạch đi theo chiều nào?',
+             LuaChon=['Từ cực + của pin, qua mạch, về cực −', 'Từ cực − của pin, qua mạch, về cực +', 'Đi theo chiều nào cũng được'], Dung=0,
+             GiaiThich=['Đúng rồi, vì thế điốt và đèn LED phải lắp xuôi theo chiều đó',
+                        'Chưa đúng, dòng điện ra từ cực + của pin, cậu chọn lại nhé',
+                        'Chưa đúng, nếu chiều nào cũng được thì điốt đã không chặn dòng điện, cậu chọn lại nhé']),
+    11: dict(Hoi='Trong kí hiệu nguồn điện, vạch dài là gì?',
+             LuaChon=['Cực −', 'Dây nối', 'Cực +'], Dung=2,
+             GiaiThich=['Chưa đúng, vạch ngắn mới là cực −, cậu chọn lại nhé',
+                        'Chưa đúng, hai vạch là hai cực của nguồn điện, cậu chọn lại nhé',
+                        'Đúng rồi, vạch dài là cực +, vạch ngắn là cực −']),
+    12: dict(Hoi='Kí hiệu công tắc gập lên nghĩa là gì?',
+             LuaChon=['Công tắc đang đóng, đèn sáng', 'Công tắc đang mở, mạch hở', 'Công tắc bị hỏng'], Dung=1,
+             GiaiThich=['Chưa đúng, nằm thẳng mới là đóng, cậu chọn lại nhé',
+                        'Đúng rồi, gập lên là mở nên dòng điện không đi qua được',
+                        'Chưa đúng, gập lên chỉ là công tắc đang mở, cậu chọn lại nhé']),
+    13: dict(Hoi='Trong kí hiệu điốt, mũi tam giác chỉ gì?',
+             LuaChon=['Chiều dòng điện đi qua được', 'Chỗ nối với pin', 'Hướng ánh sáng phát ra'], Dung=0,
+             GiaiThich=['Đúng rồi, dòng điện đi xuôi theo mũi tam giác, đi ngược thì bị chặn',
+                        'Chưa đúng, điốt nối ở đâu trong mạch cũng được, mũi tam giác chỉ chiều dòng điện, cậu chọn lại nhé',
+                        'Chưa đúng, hai mũi tên nhỏ của đèn LED mới chỉ ánh sáng, cậu chọn lại nhé']),
+    14: dict(Hoi='Kí hiệu đèn LED khác điốt ở chỗ nào?',
+             LuaChon=['Tam giác quay ngược lại', 'Không có vạch', 'Có thêm hai mũi tên nhỏ chỉ ra ngoài'], Dung=2,
+             GiaiThich=['Chưa đúng, tam giác vẫn chỉ chiều dòng điện như điốt, cậu chọn lại nhé',
+                        'Chưa đúng, đèn LED vẫn có vạch như điốt, cậu chọn lại nhé',
+                        'Đúng rồi, hai mũi tên nhỏ là ánh sáng đèn LED phát ra']),
 }
