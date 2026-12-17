@@ -20,7 +20,9 @@ for x in d['externalEvents']:
     for _, e in tim(x['events'], x['name']):
         for a in ins(e):
             t = a['type']['value']; p = a['parameters']
-            if re.search(r'(Set|Is|Compare)?(Number|String|Boolean)Variable$', t) and 'Object' not in t and 'Scene' not in t and p:
+            if t == 'Tween::TweenSceneVariableNumber3':   # Tween biến của màn: (cảnh, tên tween, biến, giá trị tới, kiểu, số giây)
+                p = [p[2]] + p
+            if (re.search(r'(Set|Is|Compare)?(Number|String|Boolean)Variable$', t) and 'Object' not in t and 'Scene' not in t or t == 'Tween::TweenSceneVariableNumber3') and p:
                 m = re.match(r'[A-Za-z_]\w*', p[0]); loi_root = m.group(0) if m else p[0]
                 for l in scenes:
                     sv = {v['name'] for v in l['variables']}
@@ -29,8 +31,9 @@ for x in d['externalEvents']:
                 for l in scenes:
                     ob = {o['name']: o for o in l['objects']}
                     grp = {g['name'] for g in l.get('objectsGroups', [])}
-                    if p[0] in ob and not any(v['name'] == p[1].split('.')[0].split('[')[0] for v in ob[p[0]].get('variables', [])):
-                        loi[(x['name'], 'biến đối tượng ' + p[0])].add(p[1])
+                    bien = p[3] if 'Tween' in t else p[1]   # Tween biến đối tượng: (đối tượng, hành vi Tween, tên tween, biến, ...)
+                    if p[0] in ob and not any(v['name'] == bien.split('.')[0].split('[')[0] for v in ob[p[0]].get('variables', [])):
+                        loi[(x['name'], 'biến đối tượng ' + p[0])].add(bien)
             for q in p:
                 for m in re.finditer(r'\b(SoLuongKhay|DuLieuLevel)((?:\[[^\]]*\])?)\.([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?', q):
                     if m.group(1) == 'SoLuongKhay':

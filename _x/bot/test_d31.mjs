@@ -1,4 +1,4 @@
-// Đợt 31: thử Cài đặt ở bản đồ, nút Sổ tay trong màn, câu hỏi trắc nghiệm sau khi thắng, ô nháy đỏ khi có hai lỗi, câu báo lỗi mới. node _x/bot/test_d31.mjs <build> <thư mục ảnh>
+// Đợt 31 (đợt 33 bỏ phần nút Sổ tay trong màn và câu hỏi trắc nghiệm): thử Cài đặt ở bản đồ, ô nháy đỏ khi có hai lỗi, câu báo lỗi mới. node _x/bot/test_d31.mjs <build> <thư mục ảnh>
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process';
 const ROOT = process.argv[2]; const OUT = process.argv[3]; fs.mkdirSync(OUT, { recursive: true });
 const CHROME = process.env.USERPROFILE + '/.cache/puppeteer/chrome/win64-148.0.7778.167/chrome-win64/chrome.exe';
@@ -41,7 +41,6 @@ const ok = (ten, dk, ...x) => console.log((dk ? 'ĐẠT ' : 'LỖI ') + ten, ...
 const ten = () => ev(`${SC}.getName()`);
 const chu = o => ev(`(() => { const x = ${SC}.getObjects('${o}')[0]; return x ? x.getString() : null })()`);
 const so = o => ev(`${SC}.getObjects('${o}').length`);
-const traLoi = async () => { const r = await ev(`(() => { const s = ${SC}; const ma = s.getVariables().get('MaMan').getAsString(); const dung = window.__g.getVariables().get('TracNghiem').getChild(ma).getChild('Dung').getAsNumber(); const o = s.getObjects('NenLuaChon').find(o => o.getVariables().get('So').getAsNumber() === dung); return o ? [Math.round(o.getX() + o.getWidth() / 2), Math.round(o.getY() + o.getHeight() / 2)] : null })()`); if (r) { await click(r[0], r[1]); await sleep(500); } const p = await tam('NutDaHieu'); if (p) { await click(p[0], p[1]); await sleep(500); } };
 const cho = async (...tt) => { for (let i = 0; i < 25; i++) { const t = await V('TrangThaiGame'); if (tt.includes(t)) return t; await sleep(250); } return V('TrangThaiGame'); };
 const tamG = n => ev(`(() => { const o = ${SC}.getObjects('${n}')[0]; return o ? [Math.round(o.getCenterXInScene()), Math.round(o.getCenterYInScene())] : null })()`);
 // vào màn, lắp lời giải (F2), chờ thẻ kí hiệu (nếu có) hiện rồi bấm ĐÃ HIỂU
@@ -56,34 +55,7 @@ await click(nha[0], nha[1]); await sleep(900); ok('   bảng mở thì bấm nh�
 await key('Escape'); await sleep(400); ok('   Esc đóng bảng', (await GV('CDMo')) === '0');
 await click(nha[0], nha[1]); await sleep(1500); ok('   đóng bảng rồi bấm nhà 1 thì vào màn 1', (await ten()) === 'Level1');
 
-// 2. Nút SỔ TAY trong màn
-await tien(7, [0, 3, 3, 3, 3, 3, 3]); await vao('Level7', 7); await sleep(800); await dahieu();
-await keo(await okhay('day_goc'), o(5, 2)); const n1 = await so('LinhKien'); const nhac1 = await GV('NhacNen');
-p = await tam('NutSoTay'); ok('2. Màn có nút SỔ TAY', !!p, p); await shot('d31_man_nut_sotay');
-await click(p[0], p[1]); await sleep(1500);
-ok('   bấm thì mở Sổ tay, màn tạm dừng', (await ten()) === 'SoTay' && (await ev(`window.__g.getSceneStack()._stack.length`)) === 2, await ten());
-ok('   nút quay lại là QUAY LẠI', (await ev(`${SC}.getObjects('NutVeMenu')[0].getAnimationName()`)) === 'quaylai');
-ok('   nhạc của màn vẫn chạy', (await GV('NhacNen')) === nhac1, nhac1); await mv(5, 5); await shot('d31_sotay_tu_man');
-p = await tam('NutVeMenu'); await click(p[0], p[1]); await sleep(1200);
-ok('   QUAY LẠI về đúng màn 7, mạch còn nguyên', (await ten()) === 'Level7' && (await so('LinhKien')) === n1 && (await V('TrangThaiGame')) === 'choi', await ten(), n1, await so('LinhKien'));
-await ev(`window.__g.getSceneStack().replace('SoTay', true)`); await sleep(1500);
-ok('   mở Sổ tay từ Menu thì nút vẫn là Menu', (await ev(`${SC}.getObjects('NutVeMenu')[0].getAnimationName()`)) !== 'quaylai');
-
-// 3. Câu hỏi trắc nghiệm
-await tien(1, [0]); await giai(1); await kiemtra();
-let t = await cho('cauhoi', 'thang'); ok('3. Thắng màn 1 lần đầu thì Đóm hỏi', t === 'cauhoi', t, await chu('TxtCauHoi'));
-const lc = await ev(`${SC}.getObjects('TxtLuaChon').map(o => o.getString())`); console.log('   lựa chọn:', JSON.stringify(lc));
-const dung = +(await ev(`window.__g.getVariables().get('TracNghiem').getChild('L1').getChild('Dung').getAsNumber()`));
-const oLC = k => ev(`(() => { const o = ${SC}.getObjects('NenLuaChon').find(o => o.getVariables().get('So').getAsNumber() === ${k}); return [Math.round(o.getX() + o.getWidth() / 2), Math.round(o.getY() + o.getHeight() / 2)] })()`);
-await shot('d31_cauhoi'); const sai = (dung + 1) % 3; p = await oLC(sai); await click(p[0], p[1]); await sleep(600);
-ok('   chọn sai: Đóm nói vì sao, chọn lại được', (await chu('TxtGiaiThich')).startsWith('Chưa đúng') && (await V('DaTraLoiDung')) === '0' && (await so('NutDaHieu')) === 0, await chu('TxtGiaiThich')); await shot('d31_cauhoi_sai');
-p = await oLC(dung); await click(p[0], p[1]); await sleep(600);
-ok('   chọn đúng: Đóm khen, hiện HIỂU RỒI', (await chu('TxtGiaiThich')).startsWith('Đúng rồi') && (await so('NutDaHieu')) === 1, await chu('TxtGiaiThich')); await shot('d31_cauhoi_dung');
-p = await tam('NutDaHieu'); await click(p[0], p[1]); t = await cho('thang');
-ok('   bấm HIỂU RỒI thì hiện bảng thắng, không mất sao', t === 'thang' && (await V('SoSao')) === '3' && (await so('BangCauHoi')) === 0, t, await V('SoSao')); await sleep(1500); await shot('d31_bang_thang');
-await giai(1); await kiemtra(); t = await cho('cauhoi', 'thang'); ok('   chơi lại màn đã thắng thì không hỏi nữa', t === 'thang', t);
-await tien(2, [0, 3]); await giai(2); await kiemtra(); t = await cho('cauhoi', 'thang'); ok('   màn không có câu hỏi (màn 2) thì hiện bảng thắng ngay', t === 'thang', t);
-for (const lv of [6, 7, 9, 10, 11, 12, 13, 14]) { await tien(lv, []); await giai(lv); await kiemtra(); t = await cho('cauhoi', 'thang'); const h = await chu('TxtCauHoi'); await traLoi(); const t2 = await cho('thang'); ok(`   màn ${lv}: hỏi rồi trả lời đúng là thắng`, t === 'cauhoi' && t2 === 'thang', h); if (lv === 13) await shot('d31_cauhoi_13'); }
+// (đợt 33: phần 2 nút SỔ TAY trong màn và phần 3 câu hỏi trắc nghiệm đã bỏ khỏi game; Đóm cầm Sổ tay kiểm tra ở test_d33.mjs)
 
 // 4. Mạch có hai lỗi (LED và điốt cùng ngược): ô nháy đỏ phải là ô của lỗi Đóm nói
 for (let lv = 9; lv <= 20; lv++) {

@@ -51,9 +51,14 @@ const mon = (loai, huong) => ev(`(() => { const o = ${SC}.getObjects('OKhay').fi
 const choMon = async (loai, huong) => { for (let i = 0; i < 240; i++) { const p = await mon(loai, huong); if (p) return p; await sleep(250); } return null; };
 const sao = n => GV(`Sao`).then(() => ev(`window.__g.getVariables().get('Sao').getChild('L${n}').getAsNumber()`));
 const kt2 = async () => { await kiemtra(); await sleep(700); return [await V('KetQua'), await V('TrangThaiGame'), await thoai()].join(' | '); };
-// đợt 31: thắng lần đầu ở màn có câu hỏi trắc nghiệm thì bot chọn đáp án đúng rồi bấm HIỂU RỒI
-const traLoi = async () => { const r = await ev(`(() => { const s = ${SC}; const ma = s.getVariables().get('MaMan').getAsString(); const dung = window.__g.getVariables().get('TracNghiem').getChild(ma).getChild('Dung').getAsNumber(); const o = s.getObjects('NenLuaChon').find(o => o.getVariables().get('So').getAsNumber() === dung); return o ? [Math.round(o.getX() + o.getWidth() / 2), Math.round(o.getY() + o.getHeight() / 2)] : null })()`); if (r) { await click(r[0], r[1]); await sleep(500); } const p = await tam('NutDaHieu'); if (p) { await click(p[0], p[1]); await sleep(500); } };
-const thang = async () => { for (let i = 0; i < 20; i++) { const t = await V('TrangThaiGame'); if (t === 'thang') break; if (t === 'cauhoi') await traLoi(); await sleep(300); } return V('TrangThaiGame'); };
+// đợt 33: thắng lần đầu màn 1 thì Đóm cầm sổ tay nhấp nháy (sotay_moi): bot chạm Đóm, Sổ tay mở ra thì quay lại màn; thắng lần đầu màn 5, 10, 15, 20 thì cảnh truyện (CotTruyen) hiện lên: bot bấm BỎ QUA (đoạn cuối game thì quay lại màn).
+const tenScene = () => ev(`${SC}.getName()`);
+const hetTruyen = () => ev(`(() => { const v = ${SC}.getVariables(); const p = window.__g.getVariables().get('PhanTruyen').getAsString(); return v.get('KhungSo').getAsNumber() >= v.get('Truyen').getChild(p).getChildrenCount() })()`);
+const thang = async () => { for (let i = 0; i < 30; i++) { const s = await tenScene();
+  if (s === 'CotTruyen') { if (await hetTruyen()) await ev(`window.__g.getSceneStack().pop()`); else { const p = await tam('NutBoQua'); await click(p[0], p[1]); } await sleep(700); continue; }
+  if (s === 'SoTay') { await ev(`window.__g.getSceneStack().pop()`); await sleep(600); continue; }
+  const t = await V('TrangThaiGame'); if (t === 'sotay_moi') { const p = await tam('Dom'); await click(p[0], p[1]); await sleep(700); continue; }
+  if (t === 'thang') { await sleep(400); if ((await tenScene()) === 'CotTruyen') continue; break; } await sleep(300); } return V('TrangThaiGame'); };
 
 // 1. Menu -> bản đồ (không còn màn hướng dẫn)
 await ev(`window.__g.getSceneStack().replace('Menu', true)`); await sleep(2500);
@@ -105,13 +110,14 @@ const n0 = await dem2('OKhay'); p = await choMon('day_goc', -1); await keo(p, o(
 const n1 = await dem2('OKhay'); await keo(await tam('NutKim'), o(2, 3)); await sleep(600);
 console.log('7. L10 món trên băng:', n0, '-> lấy 1 ->', n1, '-> gỡ về ->', await dem2('OKhay'), '| SoTrenBang góc', await VC('SoTrenBang', 'day_goc'), 'khay', await VC('SoLuongKhay', 'day_goc'));
 
-// 8. Màn 8 đếm ngược
-await vao('Level8', 8); await sleep(600); console.log('8. L8 đồng hồ:', JSON.stringify(await txt('TxtDongHo')));
-await shot('l8_dong_ho');
+// 8. Màn 8 đếm ngược: thanh thời gian ngắn dần, hết giờ thì ngôi sao trên thanh xám lại
+const gio = () => ev(`(() => { const s = ${SC}; const t = s.getObjects('ThanhGio')[0], g = s.getObjects('SaoGio')[0]; return { dai: Math.round(t.getWidth()), hien: t.isVisible(), sao: g.getAnimationName(), saoX: Math.round(g.getX()) } })()`);
+await vao('Level8', 8); await sleep(600); console.log('8. L8 thanh thời gian:', JSON.stringify(await gio()));
+await shot('l8_thanh_gio');
 await ev(`${SC}.getVariables().get('ThoiGianChoi').setNumber(36)`); await sleep(500);
-console.log('   hết giờ:', JSON.stringify(await txt('TxtDongHo')), '|', await thoai(), '| HetGio', await V('HetGio'));
+console.log('   hết giờ:', JSON.stringify(await gio()), '|', await thoai(), '| HetGio', await V('HetGio'));
 await ev(`window.__g.getVariables().get('CheDoTest').setNumber(1)`); await key('F2'); await sleep(400); await kt2(); console.log('   L8 thắng sau giờ:', await thang(), '| sao', await sao(8), '(mong 2: mất ★2)');
-await vao('Level1', 1); console.log('   màn khác đồng hồ:', JSON.stringify(await txt('TxtDongHo')));
+await vao('Level1', 1); await sleep(800); console.log('   màn 1 thanh thời gian:', JSON.stringify(await gio()));
 
 // 9. Luật dùng khay: màn 16 coi điốt của khay như chưa lắp
 { await vao('Level16', 16); await sleep(800); await dahieu(); await ev(`window.__g.getVariables().get('CheDoTest').setNumber(1)`); await key('F2'); await sleep(500);
@@ -126,7 +132,7 @@ for (let n = 1; n <= 20; n++) {
   await vao('Level' + n, n); await sleep(1500); await dahieu(); await mv(5, 5); await sleep(200); if ([1, 2, 3, 5, 10, 15].includes(n)) await shot(`L${n}_de`);
   await ev(`window.__g.getVariables().get('CheDoTest').setNumber(0)`); await kiemtra(); const de = await V('KetQua'); await dahieu();
   await ev(`window.__g.getVariables().get('CheDoTest').setNumber(1)`); await key('F2'); await sleep(400); await kiemtra(); await sleep(400); await dahieu();
-  await sleep(1600); await dahieu();
+  await thang();
   console.log(`L${n}: đề -> ${de} | lời giải -> ${await V('KetQua')} trạng thái=${await V('TrangThaiGame')}`);
 }
 console.log('ERRORS', JSON.stringify(errors.slice(0, 8)));

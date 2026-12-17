@@ -1,11 +1,13 @@
 # Đưa lời thoại từ tools/noidung/man_moi.py vào Đóm.json. Chạy lại bao nhiêu lần cũng được (đóng GDevelop trước):
 #   python -I -X utf8 tools/ap_loi_thoai.py
-# Sửa lời: sửa man_moi.py (hoặc nhận file Word nhóm sửa rồi chép câu vào man_moi.py), chạy script này,
-# Câu hỏi trắc nghiệm sau khi thắng (đợt 31) cũng ở man_moi.py (TRAC_NGHIEM).
+# Sửa lời: sửa man_moi.py (hoặc nhận file Word nhóm sửa rồi chép câu vào man_moi.py), rồi chạy script này.
+# Lời chép từ file PDF cốt truyện của nhóm (tên màn, câu Đóm nói khi vào / qua màn, các đoạn truyện) nằm ở
+# tools/noidung/cot_truyen.py; các đoạn truyện ghi vào biến Truyen của scene CotTruyen.
 # (Các script xuất lời ra Word cho nhóm sửa là bản cũ, nằm ở tools/da_chay/xuat_loi_thoai_*.py.)
 import json, shutil, sys
 sys.path.insert(0, 'tools/noidung')
-from man_moi import MAN, BAO_LOI, SO_TAY, CAU_CHUNG, TRAC_NGHIEM
+from man_moi import MAN, BAO_LOI, SO_TAY, CAU_CHUNG
+from cot_truyen import TEN_NHA, LOI_DOM, TRUYEN, KET_THUC
 
 P = sys.argv[1] if len(sys.argv) > 1 else 'Đóm.json'   # đối số: chạy thử trên bản sao
 d = json.load(open(P, encoding='utf8'))
@@ -31,17 +33,25 @@ DL = next(v for v in d['variables'] if v['name'] == 'DuLieuLevel')
 def gan(st, ten, gt):
     c = next(c for c in st['children'] if c['name'] == ten); c['value'] = gt
 # đợt 31: GoiY1-3, YeuCau... không còn trong game (gợi ý đọc đáp án DapAn); NhiemVu, BaiHoc không còn ai đọc
-TRUONG = {'Ten': 'Ten', 'MoDau': 'MoDau', 'GiaiThich': 'LoiGiaiThichKiHieu', 'SoTayTieuDe': 'SoTayTieuDe', 'SoTayNoiDung': 'SoTayNoiDung'}
+TRUONG = {'GiaiThich': 'LoiGiaiThichKiHieu', 'SoTayTieuDe': 'SoTayTieuDe', 'SoTayNoiDung': 'SoTayNoiDung'}
 for n, m in MAN.items():
     st = next(c for c in DL['children'] if c['name'] == 'L%d' % n)
     for k, ten in TRUONG.items():
         gan(st, ten, m.get(k, ''))
+    # đợt 33: tên màn = tên nhà, câu vào màn (MoDau) và qua màn (QuaMan) theo file PDF cốt truyện
+    if not any(c['name'] == 'QuaMan' for c in st['children']):
+        st['children'].append({'name': 'QuaMan', 'type': 'string', 'value': ''})
+    gan(st, 'Ten', TEN_NHA[n]); gan(st, 'MoDau', LOI_DOM[n][0]); gan(st, 'QuaMan', LOI_DOM[n][1])
+    # đợt 34: trang Sổ tay có câu "Em đã học" của màn này (bảng thắng: chạm Đóm thì mở đúng trang đó; -1 = trang mặc định)
+    trang_so = next((i for i, t in enumerate(SO_TAY) if any(man == n for man, _ in t['GhiChu'])), -1)
+    if not any(c['name'] == 'TrangSoTay' for c in st['children']):
+        st['children'].append({'name': 'TrangSoTay', 'type': 'number', 'value': -1})
+    gan(st, 'TrangSoTay', trang_so)
 
 # 2. Đóm báo lỗi khi bấm Kiểm tra
 TB = ext('Đóm thông báo')
 for ma, cau in BAO_LOI.items():
     dat_thoai(TB, cau, 'StringVariable(KetQua, =, "%s")' % ma, 'TextObject::String(TxtThoai')
-dat_thoai(TB, CAU_CHUNG['THANG'], 'KetQua, =, "OK")', 'thang_cho')
 
 # 3. Câu chung khi chơi
 KT, KIM, XV = ext('Kéo thả'), ext('Kìm gỡ vật'), ext('Xoay vật')
@@ -62,18 +72,18 @@ for trang, t in zip(ST['children'], SO_TAY):
         assert next(c for c in o['children'] if c['name'] == 'Man')['value'] == man
         gan(o, 'Cau', cau)
 
-# 6. Câu hỏi trắc nghiệm: viết lại cả biến toàn cục TracNghiem (thêm, bớt màn trong TRAC_NGHIEM là game đổi theo)
-def chu(s): return {'name': '', 'type': 'string', 'value': s}
-TN = next(v for v in d['variables'] if v['name'] == 'TracNghiem')
-TN['children'] = []
-for n, c in TRAC_NGHIEM.items():
-    assert len(c['LuaChon']) == 3 and len(c['GiaiThich']) == 3 and c['Dung'] in (0, 1, 2), n
-    assert c['GiaiThich'][c['Dung']].startswith('Đúng rồi'), n
-    TN['children'].append({'name': 'L%d' % n, 'type': 'structure', 'children': [
-        {'name': 'Hoi', 'type': 'string', 'value': c['Hoi']},
-        {'name': 'LuaChon', 'type': 'array', 'children': [chu(x) for x in c['LuaChon']]},
-        {'name': 'Dung', 'type': 'number', 'value': c['Dung']},
-        {'name': 'GiaiThich', 'type': 'array', 'children': [chu(x) for x in c['GiaiThich']]}]})
+# 6. Các đoạn truyện (scene CotTruyen, biến Truyen): Truyen.<đoạn>[khung].Ai / Cau / TaCanh / Canh / Dom / Chap / Von
+def chu(ten, s): return {'name': ten, 'type': 'string', 'value': s}
+CT = next((l for l in d['layouts'] if l['name'] == 'CotTruyen'), None)
+if CT is None:
+    print('chưa có scene CotTruyen (tạo bằng tools/da_chay/dot33_truyen.py), bỏ qua phần truyện')
+else:
+    TR = next(v for v in CT['variables'] if v['name'] == 'Truyen')
+    TR['type'] = 'structure'
+    TR['children'] = [{'name': doan, 'type': 'array', 'children': [
+        {'name': '', 'type': 'structure', 'children': [chu(k, k_[k]) for k in ('Ai', 'Cau', 'TaCanh', 'Canh', 'Dom', 'Chap')]
+         + [{'name': 'Von', 'type': 'number', 'value': k_['Von']}]} for k_ in khung]} for doan, khung in TRUYEN.items()]
+    TR['children'].append({'name': 'KetThuc', 'type': 'structure', 'children': [chu(k, v) for k, v in KET_THUC.items()]})
 
 json.dump(d, open(P, 'w', encoding='utf8'), ensure_ascii=False, indent=2)
 print('đã đưa lời thoại vào game')
