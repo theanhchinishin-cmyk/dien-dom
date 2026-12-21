@@ -51,7 +51,7 @@ const sao = n => GV(`Sao`).then(() => ev(`window.__g.getVariables().get('Sao').g
 const kt2 = async () => { await kiemtra(); await sleep(700); return [await V('KetQua'), await V('TrangThaiGame'), await thoai()].join(' | '); };
 // đợt 33: thắng lần đầu màn 1 thì Đóm cầm sổ tay nhấp nháy (sotay_moi): bot chạm Đóm, Sổ tay mở ra thì quay lại màn; thắng lần đầu màn 5, 10, 15, 20 thì cảnh truyện (CotTruyen) hiện lên: bot bấm BỎ QUA (đoạn cuối game thì quay lại màn).
 const tenScene = () => ev(`${SC}.getName()`);
-const hetTruyen = () => ev(`(() => { const v = ${SC}.getVariables(); const p = window.__g.getVariables().get('PhanTruyen').getAsString(); return v.get('KhungSo').getAsNumber() >= v.get('Truyen').getChild(p).getChildrenCount() })()`);
+const hetTruyen = () => ev(`(() => { const v = ${SC}.getVariables(); const p = window.__g.getVariables().get('PhanTruyen').getAsString(); return ${SC}.getAdhocListOfAllInstances().every(o => !o.getName().startsWith('Vd_')) })()`);   // đợt 35: hết truyện = không còn video
 const thang = async () => { for (let i = 0; i < 30; i++) { const s = await tenScene();
   if (s === 'CotTruyen') { if (await hetTruyen()) await ev(`window.__g.getSceneStack().pop()`); else { const p = await tam('NutBoQua'); await click(p[0], p[1]); } await sleep(700); continue; }
   if (s === 'SoTay') { await ev(`window.__g.getSceneStack().pop()`); await sleep(600); continue; }

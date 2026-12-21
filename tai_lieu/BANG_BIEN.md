@@ -11,8 +11,8 @@ Object trên bảng mạch: LinhKien = mọi vật đặt trên bảng; OKhay = 
 | ManCuoi | số màn của game (20) |
 | MoKhoa | màn cao nhất đã mở |
 | Sao | số sao từng màn: Sao.L1 … Sao.L20 |
-| DuLieuLevel | dữ liệu từng màn (L1 … L20): tên nhà (Ten), câu Đóm nói khi vào / qua màn (MoDau, QuaMan, lấy từ PDF cốt truyện), lời thoại khác, đồ trong khay (Khay), đáp án (DapAn), luật riêng của màn, trang Sổ tay có điều vừa học (TrangSoTay, tools/ap_loi_thoai.py tự tính; chạm Đóm ở bảng thắng thì mở trang này, -1 = trang mặc định) |
-| DungCu | bảng dụng cụ: tên (Ten, TenThuong), hình kí hiệu (IconKiHieu), màn mở kí hiệu (MoKiHieu), câu gợi ý (GoiYCan, GoiYXoay) |
+| DuLieuLevel | dữ liệu từng màn (L1 … L20): tên nhà (Ten), câu Đóm nói khi vào / qua màn (MoDau, QuaMan, lấy từ PDF cốt truyện), lời thoại khác, đồ trong khay (Khay), đáp án (DapAn), số đèn / đèn LED / điốt / công tắc phải nằm trên vòng mạch (Can, đợt 37: ít hơn thì báo THIEU), luật riêng của màn, trang Sổ tay có điều vừa học (TrangSoTay, tools/ap_loi_thoai.py tự tính; chạm Đóm ở bảng thắng thì mở trang này, -1 = trang mặc định) |
+| DungCu | bảng dụng cụ: tên (Ten, TenThuong), hình kí hiệu (IconKiHieu), màn mở kí hiệu (MoKiHieu) |
 | ThuTuKhay | thứ tự các loại đồ trong khay |
 | SoTayTrang | nội dung các trang Sổ tay |
 | TrangSoTayMo | trang Sổ tay cần mở khi vào (-1 = trang mặc định) |
@@ -110,9 +110,8 @@ Object trên bảng mạch: LinhKien = mọi vật đặt trên bảng; OKhay = 
 | CongTacMo | 1 = có công tắc đang tắt trên vòng mạch |
 | KetQua | mã kết quả (xem BẢNG MÃ KẾT QUẢ) |
 | OLoiCot, OLoiHang | ô nháy đỏ (-1 = không có) |
-| TenConLai | tên món khay còn thiếu (KHAY_CON) |
+| TenConLai | tên món khay còn thiếu (KHAY_CON), hoặc câu cần mấy món / đang có mấy món trên vòng mạch (THIEU, đợt 37) |
 | DemKhay, DemDat | biến đếm khi xét khay |
-| DemDC, KhopDC | biến đếm khi so với sơ đồ (màn 12) |
 
 ## Biến của màn chơi: Đóm, gợi ý, sao
 
@@ -123,12 +122,11 @@ Object trên bảng mạch: LinhKien = mọi vật đặt trên bảng; OKhay = 
 | SoSao | số sao của lần thắng |
 | GiaTriDoc | biến tạm để đọc số đã lưu trong máy: lúc thắng, đọc lại MoKhoa và sao của màn đã lưu rồi lấy số lớn hơn (bấm Preview thẳng một màn thì game chưa qua Menu, không đọc lại sẽ ghi lùi MoKhoa) |
 | ChoGoiY | 1 = đã bấm Gợi ý một lần, bấm nữa trong 8 giây thì hiện |
-| GoiYCot, GoiYHang | ô sai đầu tiên mà gợi ý chỉ ra |
-| GoiYSo | thứ tự của ô sai sớm nhất đã thấy (hàng × 8 + cột; 99 = chưa thấy) |
-| GoiYKieu | kiểu sai: thieu, sai_mon, sai_huong, chua_bat, thua |
-| GoiYDA | ô đáp án ứng với ô sai |
+| CheDoGoiY | 1 = đang kiểm tra ở chế độ gợi ý (bấm Gợi ý), 2 = kiểm tra xong, chờ ghép câu gợi ý (đợt 38) |
+| GoiYCot, GoiYHang | ô gợi ý chỉ ra: chỗ dòng điện bị chặn đầu tiên (-1 = không nháy ô nào) |
+| GoiYKieu | kiểu gợi ý = mã KetQua; mạch hở chia nhỏ: ho_trong, ho_mon, ho_codinh, ho_cam, ho_ngoai |
+| GoiYCau | câu Đóm nói khi hiện gợi ý |
 | DemDapAn | biến đếm khi đi qua đáp án |
-| GoiYCau, GoiYAnh | câu Đóm nói và hình mờ của gợi ý |
 | CauThoaiCu | câu thoại trước (để biết lúc nào đổi câu) |
 | LoiVuaBao | câu báo lỗi vừa nói |
 | MauDuoi | màu đuôi Đóm: 1 xanh, 2 đỏ |
@@ -159,7 +157,6 @@ Object trên bảng mạch: LinhKien = mọi vật đặt trên bảng; OKhay = 
 | DangLac | đang lắc |
 | QuaMach | 1 = dòng điện đi qua vật này |
 | Loi | mã lỗi của vật bị ngược (để nháy đúng ô) |
-| CoTrongDapAn | biến tạm của Gợi ý: 1 = vật nằm ở ô có trong đáp án |
 
 ## Biến của mỗi ô khay (OKhay)
 
@@ -189,9 +186,7 @@ Object trên bảng mạch: LinhKien = mọi vật đặt trên bảng; OKhay = 
 
 | Biến | Nghĩa |
 |---|---|
-| Truyen | lời các đoạn truyện (chép từ PDF qua tools/noidung/cot_truyen.py): Truyen.<đoạn>[số khung] có Ai (người nói), Cau (câu nói), TaCanh (lời tả cảnh), Canh (hình nền cần vẽ), Dom / Chap (dáng Đóm / Chập), Von (1 = có ông Vôn); Truyen.KetThuc là chữ màn hình cuối game |
-| KhungSo | khung đang chiếu (0 = khung đầu) |
-| DemChu | số chữ của câu đã hiện (tăng 45 chữ mỗi giây; -1 = vừa sang khung mới) |
+| Truyen | Truyen.KetThuc: chữ màn hình cuối game (Chu, ChoiLai), từ tools/noidung/cot_truyen.py. Từ đợt 35 các đoạn truyện là video (đối tượng Vd_mo_dau, Vd_sau5, ... trong nhóm VideoTruyen), không còn khung chữ |
 | TongSao | tổng số sao 20 màn (màn hình cuối game) |
 | DemMan | biến đếm khi cộng sao |
 

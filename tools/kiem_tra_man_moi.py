@@ -11,7 +11,7 @@ CUC = {0: 'tren', 1: 'phai', 2: 'duoi', 3: 'trai'}
 DOI = {'tren': 'duoi', 'duoi': 'tren', 'trai': 'phai', 'phai': 'trai'}
 DI = {'tren': (0, -1), 'duoi': (0, 1), 'trai': (-1, 0), 'phai': (1, 0)}
 
-def kiem_tra(vat):   # vat: {(c,h): (loai, huong, bat)}
+def kiem_tra(vat, can={}):   # vat: {(c,h): (loai, huong, bat)}; can: số linh kiện phải nằm trên vòng mạch (đợt 37)
     nguon = [(o, v) for o, v in vat.items() if v[0] == 'pin']
     if not nguon: return 'E8'
     (c, h), (_, hn, _) = nguon[0]
@@ -31,10 +31,11 @@ def kiem_tra(vat):   # vat: {(c,h): (loai, huong, bat)}
             if cong_tac_mo: return 'SW_OFF'
             if any(v[0] in ('den', 'led') and o not in qua for o, v in vat.items()): return 'DEN_NGOAI'
             if any(v[0] == 'congtac' and o not in qua for o, v in vat.items()): return 'CT_NGOAI'
+            if any(sum(1 for o in qua if vat[o][0] == l) < k for l, k in can.items()): return 'THIEU'
             return 'OK'
+        if loai == 'o_khoa': return 'E1'
         canh = CANH[loai][hg].split()
         if vao not in canh: return 'E1'
-        if loai == 'o_khoa': return 'E1'
         if loai == 'den': co_den = 1
         if loai == 'led':
             if CUC[hg] == vao: co_den = 1
@@ -55,7 +56,7 @@ for n, m in MAN.items():
     for v in m['LoiGiai']: giai[(v[1], v[2])] = (v[0], v[3], 1)
     for o, v in giai.items():
         if v[0] == 'congtac': giai[o] = (v[0], v[1], 1)
-    kq_de, kq_giai = kiem_tra(de), kiem_tra(giai)
+    kq_de, kq_giai = kiem_tra(de, m['Can']), kiem_tra(giai, m['Can'])
     # Đủ đồ: số vật cần lắp (lời giải ở ô trống hoặc ô có vật 'sua' khác loại) <= khay + vật 'sua' gỡ ra
     sua = collections.Counter(v[0] for v in m['CoSan'] if 'sua' in v[4:])
     can = collections.Counter(v[0] for v in m['LoiGiai'])
@@ -64,7 +65,7 @@ for n, m in MAN.items():
     so_o = len(m['LoiGiai']) + sum(1 for v in m['CoSan'] if 'mo' in v[4:])
     # Đợt 25: lời giải + thêm 1 đèn LED ở ô trống ngoài mạch -> không được thắng
     trong = [(c, h) for c in range(8) for h in range(5) if (c, h) not in giai]
-    kq_them = kiem_tra({**giai, trong[0]: ('led', 0, 1)}) if trong else 'DEN_NGOAI'
+    kq_them = kiem_tra({**giai, trong[0]: ('led', 0, 1)}, m['Can']) if trong else 'DEN_NGOAI'
     ok = kq_giai == 'OK' and kq_de != 'OK' and not thieu and kq_them == 'DEN_NGOAI'
     loi += not ok
     print('Màn %2d: đề -> %-10s lời giải -> %-4s  thêm đèn ngoài -> %-9s ô cần lắp/sửa %2d  %s' % (n, kq_de, kq_giai, kq_them, so_o, 'THIẾU ' + str(thieu) if thieu else ''))

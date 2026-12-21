@@ -48,19 +48,15 @@ const txt = n => ev(`(() => { const o = ${SC}.getObjects('${n}')[0]; return o ? 
 const hien = n => ev(`${SC}.getObjects('${n}').filter(o => o.isVisible()).length`);
 const choScene = async (ten, ms = 6000) => { for (let i = 0; i < ms / 200; i++) { if ((await tenScene()) === ten) return true; await sleep(200); } return false; };
 const giai = async () => { await ev(`window.__g.getVariables().get('CheDoTest').setNumber(1)`); await key('F2'); await sleep(400); await kiemtra(); };
-const bamHetTruyen = async () => { for (let i = 0; i < 60 && (await tenScene()) === 'CotTruyen'; i++) { await click(640, 420); await sleep(120); } };
+const bamHetTruyen = async () => { for (let i = 0; i < 10 && (await tenScene()) === 'CotTruyen'; i++) { const q = await tam('NutBoQua'); if (q) await click(q[0], q[1]); await sleep(500); } };   // đợt 35: truyện là video, bấm BỎ QUA
 const nha = n => ev(`(() => { const o = ${SC}.getObjects('Nha').find(o => o.getVariables().get('SoThuTu').getAsNumber() === ${n}); return [Math.round(o.getX() + o.getWidth() / 2), Math.round(o.getY() + o.getHeight() / 2)] })()`);
 await sleep(1500);
 
 console.log('== 1. Lần đầu bấm CHƠI: chiếu đoạn mở đầu, xem xong tới bản đồ');
 await sleep(1200); let p = await tam('NutPlay'); await click(p[0], p[1]);
 ok('vào cảnh truyện', await choScene('CotTruyen'), await GSt('PhanTruyen'));
-await sleep(500); const l1 = (await txt('TxtLoi')).length; await sleep(400); const l2 = (await txt('TxtLoi')).length;
-ok('câu hiện dần từng chữ', l2 > l1 && l1 > 0, l1 + ' -> ' + l2 + ' chữ');
-await click(640, 420); await sleep(200);
-const cau0 = await ev(`${SC}.getVariables().get('Truyen').getChild('mo_dau').getChild('0').getChild('Cau').getAsString()`);
-ok('bấm thì hiện hết câu', (await txt('TxtLoi')) === cau0, await txt('TxtLoi'));
-await click(640, 420); await sleep(300); ok('bấm lần nữa sang khung sau', (await V('KhungSo')) === '1');
+// đợt 35: đoạn truyện là video (khung chữ đã bỏ), kiểm tra video ở test_d35.mjs
+await sleep(1500);
 await shot('1_mo_dau');
 await bamHetTruyen(); ok('xem xong tới bản đồ', await choScene('ChonLevel'));
 ok('nhớ đã xem truyện', (await GN('DaXemTruyen')) === 1, (await luu()).slice(0, 200));
@@ -125,7 +121,7 @@ ok('QUAY LẠI về màn 3, mạch còn nguyên', (await choScene('Level3')) && 
 
 console.log('== 6. Thắng màn 1 lần đầu: Đóm nhặt trang Sổ tay');
 await tien(1, [0]); await vao('Level1', 1); await sleep(800); await dahieu(); await giai(); await sleep(1800);
-ok('trạng thái sotay_moi, Đóm nói câu mời', (await V('TrangThaiGame')) === 'sotay_moi' && (await thoai()).startsWith('Tớ vừa nhặt được một trang Sổ tay'), await thoai());
+ok('trạng thái sotay_moi, Đóm nói câu mời', (await V('TrangThaiGame')) === 'sotay_moi' && (await thoai()).replace(/\s/g, ' ').startsWith('Tớ vừa nhặt được một trang Sổ tay'), await thoai());
 ok('có mũi tên chỉ, nền tối, chưa hiện bảng thắng', (await dem2('MuiTenChi')) === 1 && (await hien('NenToi')) >= 1 && (await hien('BangThang')) === 0);
 await sleep(600); await shot('6_sotay_moi');
 await click(640, 300); await sleep(500); ok('bấm chỗ khác thì chưa mở', (await tenScene()) === 'Level1');

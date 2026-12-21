@@ -9,7 +9,7 @@ Trước khi sửa, chép `Đóm.json` vào `_x/sao_luu/`.
 | File | Làm gì | Ghi vào `Đóm.json`? |
 |---|---|---|
 | `excel_15_level.py` | Đọc `tu_nhom/Final_20_Level_Điện_Đóm.xlsx`, viết lại `noidung/man_moi.py` (20 màn, lời Đóm, câu báo lỗi, Sổ tay). Lời Đóm tạm nằm trong script này; tên màn và câu Đóm khi vào / qua màn lấy từ `noidung/cot_truyen.py` | không |
-| `ap_loi_thoai.py` | Đưa lời trong `noidung/man_moi.py` và `noidung/cot_truyen.py` vào game (tên nhà, câu vào / qua màn, lời 5 đoạn truyện của scene CotTruyen; tự tính trang Sổ tay của từng màn `TrangSoTay` để bảng thắng mở đúng trang). Chạy lại bao nhiêu lần cũng được | có |
+| `ap_loi_thoai.py` | Đưa lời trong `noidung/man_moi.py` và `noidung/cot_truyen.py` vào game (tên nhà, câu vào / qua màn, chữ màn hình cuối game; từ đợt 35 các đoạn truyện là video nên không ghi lời truyện nữa; tự tính trang Sổ tay của từng màn `TrangSoTay` để bảng thắng mở đúng trang; từ đợt 36 câu bảng thắng `SoTayNoiDung` phải trùng câu ghi chú của màn đó trong Sổ tay, và chữ Sổ tay / bảng thắng được nối hai chữ cuối câu bằng dấu cách không ngắt dòng để không có chữ mồ côi). Chạy lại bao nhiêu lần cũng được | có |
 | `kiem_tra_man_moi.py` | Mô phỏng phần kiểm tra mạch cho 20 màn: đề phải báo lỗi, lời giải phải thắng | không |
 | `kiem_tra_bien.py`, `kiem_tra_bieuthuc.py` | Tìm biến, tên đối tượng chưa khai báo (nguyên nhân dòng đỏ trong GDevelop) | không |
 | `kiem_tra_ten_file.py` | **Chạy trước khi đưa game lên mạng (gd.games...)**: tìm file hình / tiếng trùng tên chỉ khác hoa / thường, tên có dấu hoặc khoảng trắng, file thiếu. Thêm đường dẫn bản đã xuất (vd `_x/build_moi`) thì soát luôn bản xuất như máy chủ trên mạng (phân biệt hoa / thường) | không |
@@ -18,7 +18,7 @@ Trước khi sửa, chép `Đóm.json` vào `_x/sao_luu/`.
 | `dong_goi_zip.py` | Đóng gói `../Dien_Dom_game.zip` (game và mọi file game dùng) để gửi nhóm | không |
 | `xem_event.py`, `dung_layout.py` | Xem nhanh event, bố cục một scene khi dò lỗi | không |
 
-`da_chay/`: script của từng đợt sửa (đợt 1 đến 34), xuất / nhập file Word lời thoại, điền Worksheet. Mỗi script đã chạy đúng một lần.
+`da_chay/`: script của từng đợt sửa (đợt 1 đến 38), xuất / nhập file Word lời thoại, điền Worksheet. Mỗi script đã chạy đúng một lần.
 Giữ lại để tra cứu, **không chạy lại**: nhiều script sẽ tạo trùng hoặc ghi đè phần đã sửa sau đó. `da_chay/noidung_cu/` là dữ liệu lời thoại trước đợt 10.
 
 ## Sửa màn chơi và lời thoại

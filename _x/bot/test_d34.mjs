@@ -48,7 +48,7 @@ const txt = n => ev(`(() => { const o = ${SC}.getObjects('${n}')[0]; return o ? 
 const hien = n => ev(`${SC}.getObjects('${n}').filter(o => o.isVisible()).length`);
 const choScene = async (ten, ms = 6000) => { for (let i = 0; i < ms / 200; i++) { if ((await tenScene()) === ten) return true; await sleep(200); } return false; };
 const giai = async () => { await ev(`window.__g.getVariables().get('CheDoTest').setNumber(1)`); await key('F2'); await sleep(400); await kiemtra(); };
-const bamHetTruyen = async () => { for (let i = 0; i < 60 && (await tenScene()) === 'CotTruyen'; i++) { await click(640, 420); await sleep(120); } };
+const bamHetTruyen = async () => { for (let i = 0; i < 10 && (await tenScene()) === 'CotTruyen'; i++) { const q = await tam('NutBoQua'); if (q) await click(q[0], q[1]); await sleep(500); } };   // đợt 35: truyện là video, bấm BỎ QUA
 const nha = n => ev(`(() => { const o = ${SC}.getObjects('Nha').find(o => o.getVariables().get('SoThuTu').getAsNumber() === ${n}); return [Math.round(o.getX() + o.getWidth() / 2), Math.round(o.getY() + o.getHeight() / 2)] })()`);
 const GS = (n, v) => ev(`(() => { const x = window.__g.getVariables().get('${n}'); typeof ${JSON.stringify(v)} === 'string' ? x.setString(${JSON.stringify(v)}) : x.setNumber(${JSON.stringify(v)}); return 1 })()`);
 const datLuu = obj => ev(`(() => { const o = {}; for (const [k, v] of Object.entries(${JSON.stringify(obj)})) o[k] = { value: v }; localStorage.setItem('GDJS_DienDom', JSON.stringify(o)); return 1 })()`);

@@ -1,0 +1,127 @@
+// Đợt 35 (server của bot trả lời theo khúc (Range) để tua được video): các đoạn truyện ở scene CotTruyen là video của nhóm. node _x/bot/test_d35.mjs <build> <thư mục ảnh>
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process';
+const ROOT = process.argv[2]; const OUT = process.argv[3]; fs.mkdirSync(OUT, { recursive: true });
+const CHROME = process.env.USERPROFILE + '/.cache/puppeteer/chrome/win64-148.0.7778.167/chrome-win64/chrome.exe';
+const mime = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' };
+const srv = http.createServer((q, s) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html')); if (f.endsWith('nhac_nen.mp3')) { s.writeHead(404); s.end(); return; } fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } const ty = mime[path.extname(f)] || 'application/octet-stream'; const r = /bytes=(\d*)-(\d*)/.exec(q.headers.range || ''); if (r) { const a = r[1] ? +r[1] : 0, b = r[2] ? +r[2] : d.length - 1; s.writeHead(206, { 'content-type': ty, 'accept-ranges': 'bytes', 'content-range': `bytes ${a}-${b}/${d.length}`, 'content-length': b - a + 1 }); s.end(d.subarray(a, b + 1)); } else { s.writeHead(200, { 'content-type': ty, 'accept-ranges': 'bytes', 'content-length': d.length }); s.end(d); } }); }).listen(0);
+const PORT = 9300 + Math.floor(Math.random() * 90);
+const ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + PORT, '--window-size=1280,720', '--user-data-dir=' + process.env.TEMP + '/cdp-d10-' + Date.now(), '--autoplay-policy=no-user-gesture-required', `http://127.0.0.1:${srv.address().port}/index.html`]);
+const sleep = ms => new Promise(r => setTimeout(r, ms)); let tabs;
+for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json(); if (tabs.find(t => t.type === 'page')) break; } catch { } await sleep(250); }
+const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
+let id = 0; const pend = {}; const errors = [];
+ws.onmessage = m => { const d = JSON.parse(m.data); if (pend[d.id]) { pend[d.id](d.result); delete pend[d.id]; } if (d.method === 'Runtime.exceptionThrown') errors.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map(a => a.value).join(' ')); };
+const cmd = (method, params = {}) => new Promise(r => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async e => { const r = await cmd('Runtime.evaluate', { expression: e, returnByValue: true }); if (!r) return 'ERR noresult'; return r.exceptionDetails ? 'ERR ' + (r.exceptionDetails.exception || {}).description : r.result.value; };
+await cmd('Runtime.enable'); await cmd('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); await sleep(3000);
+for (let i = 0; i < 60; i++) { const ok = await ev(`(() => { if (!window.gdjs || !gdjs.RuntimeScene) return false; const p = gdjs.RuntimeScene.prototype; if (p.__hook) return true; const o = p.renderAndStep; p.renderAndStep = function(...a){ window.__g = this.getGame(); return o.apply(this, a); }; p.__hook = 1; return true; })()`); if (ok === true) break; await sleep(250); }
+for (let i = 0; i < 60 && !(await ev('!!window.__g')); i++) await sleep(250);
+const key = async k => { const c = { F2: 113, r: 82 }[k]; await cmd('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k, windowsVirtualKeyCode: c }); await sleep(60); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: c }); await sleep(300); };
+const mv = (x, y) => cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0 });
+const click = async (x, y) => { await mv(x, y); await sleep(80); await cmd('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 }); await sleep(110); await cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 }); await sleep(300); };
+const shot = async n => { const r = await cmd('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(OUT, n + '.png'), Buffer.from(r.data, 'base64')); };
+const SC = `window.__g.getSceneStack().getCurrentScene()`;
+const V = n => ev(`(() => { try { return ${SC}.getVariables().get('${n}').getAsString(); } catch { return null } })()`);
+const thoai = () => ev(`(() => { const o = ${SC}.getObjects('TxtThoai')[0]; return o ? o.getString() : '' })()`);
+const okhay = loai => ev(`(() => { const o = ${SC}.getObjects('OKhay').find(o => o.getVariables().get('LoaiKhay').getAsString() === '${loai}'); return o ? [Math.round(o.getX() + 40), Math.round(o.getY() + 40)] : null })()`);
+const tam = o => ev(`(() => { const o = ${SC}.getObjects('${o}')[0]; return o ? [Math.round(o.getX() + o.getWidth() / 2), Math.round(o.getY() + o.getHeight() / 2)] : null })()`);
+const o = (c, h) => [40 + 96 * c + 48, 60 + 96 * h + 48];
+const keo = async (a, b) => { await mv(a[0], a[1]); await sleep(80); await cmd('Input.dispatchMouseEvent', { type: 'mousePressed', x: a[0], y: a[1], button: 'left', buttons: 1, clickCount: 1 }); await sleep(120);
+  for (let i = 1; i <= 8; i++) { await cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: a[0] + (b[0] - a[0]) * i / 8, y: a[1] + (b[1] - a[1]) * i / 8, button: 'left', buttons: 1 }); await sleep(40); }
+  await sleep(100); await cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', x: b[0], y: b[1], button: 'left', buttons: 0, clickCount: 1 }); await sleep(450); };
+const cham = async p => { await click(p[0], p[1]); await sleep(250); };
+const vat = (c, h) => ev(`(() => { const m = ${SC}.getObjects('LinhKien').find(o => o.getVariables().get('Cot').getAsNumber() === ${c} && o.getVariables().get('Hang').getAsNumber() === ${h}); return m ? [m.getVariables().get('Loai').getAsString(), m.getVariables().get('Huong').getAsNumber(), m.getVariables().get('LaKiHieu').getAsNumber(), m.getAnimationName()] : null })()`);
+const kiemtra = async () => { const p = await tam('NutKiemTra'); await click(p[0], p[1]); await sleep(900); };
+const GV = n => ev(`window.__g.getVariables().get('${n}').getAsString()`);
+const dem = n => ev(`${SC}.getObjects('${n}').filter(o => o.isVisible()).length`);
+const dahieu = async () => { for (let i = 0; i < 4; i++) { if ((await V('TrangThaiGame')) !== 'xemthe') return; const p = await tam('NutDaHieu'); if (p) await click(p[0], p[1]); await sleep(600); } };
+const vao = async (ten, lv) => { await ev(`(() => { const v = window.__g.getVariables(); v.get('CheDoTest').setNumber(0); v.get('LevelHienTai').setNumber(${lv}); window.__g.getSceneStack().replace('${ten}', true); return 1 })()`); await sleep(1500); };
+const tien = (mo, sao) => ev(`(() => { const g = window.__g; g.getVariables().get('MoKhoa').setNumber(${mo}); const s = ${JSON.stringify(sao)}; for (let i = 0; i <= 20; i++) g.getVariables().get('Sao').getChild('L' + i).setNumber(s[i] || 0); return 1 })()`);
+const dem2 = n => ev(`${SC}.getObjects('${n}').length`);
+const ok = (ten, dk, them = '') => { console.log((dk ? 'ĐẠT  ' : 'SAI  ') + ten + (them !== '' ? '  | ' + them : '')); if (!dk) soSai++; }; let soSai = 0;
+const tenScene = () => ev(`${SC}.getName()`);
+const GN = n => ev(`window.__g.getVariables().get('${n}').getAsNumber()`);
+const GSt = n => ev(`window.__g.getVariables().get('${n}').getAsString()`);
+const SaoL = n => ev(`window.__g.getVariables().get('Sao').getChild('L${n}').getAsNumber()`);
+const luu = () => ev(`Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join(' ; ')`);
+const txt = n => ev(`(() => { const o = ${SC}.getObjects('${n}')[0]; return o ? o.getString() : null })()`);
+const hien = n => ev(`${SC}.getObjects('${n}').filter(o => o.isVisible()).length`);
+const choScene = async (ten, ms = 6000) => { for (let i = 0; i < ms / 200; i++) { if ((await tenScene()) === ten) return true; await sleep(200); } return false; };
+const giai = async () => { await ev(`window.__g.getVariables().get('CheDoTest').setNumber(1)`); await key('F2'); await sleep(400); await kiemtra(); };
+const bamHetTruyen = async () => { for (let i = 0; i < 60 && (await tenScene()) === 'CotTruyen'; i++) { await click(640, 420); await sleep(120); } };
+const nha = n => ev(`(() => { const o = ${SC}.getObjects('Nha').find(o => o.getVariables().get('SoThuTu').getAsNumber() === ${n}); return [Math.round(o.getX() + o.getWidth() / 2), Math.round(o.getY() + o.getHeight() / 2)] })()`);
+const GS = (n, v) => ev(`(() => { const x = window.__g.getVariables().get('${n}'); typeof ${JSON.stringify(v)} === 'string' ? x.setString(${JSON.stringify(v)}) : x.setNumber(${JSON.stringify(v)}); return 1 })()`);
+const datLuu = obj => ev(`(() => { const o = {}; for (const [k, v] of Object.entries(${JSON.stringify(obj)})) o[k] = { value: v }; localStorage.setItem('GDJS_DienDom', JSON.stringify(o)); return 1 })()`);
+const docLuu = k => ev(`(() => { const o = JSON.parse(localStorage.getItem('GDJS_DienDom') || '{}'); return o['${k}'] ? o['${k}'].value : null })()`);
+const hop = n => ev(`(() => { const o = ${SC}.getObjects('${n}')[0]; return o ? [o.getX(), o.getY(), o.getWidth(), o.getHeight()].map(v => Math.round(v)) : null })()`);
+const day = (a, b) => { const o = {}; for (let i = a; i <= b; i++) o['SaoL' + i] = 3; return o; };
+const vd = n => ev(`(() => { const o = ${SC}.getObjects('${n}')[0]; if (!o) return null; const s = o._renderer._getHTMLVideoElementSource(); return { z: o.getZOrder(), x: o.getX(), y: o.getY(), w: Math.round(o.getWidth()), h: Math.round(o.getHeight()), t: s ? +s.currentTime.toFixed(2) : -1, dur: s ? +s.duration.toFixed(2) : -1, vol: s ? +s.volume.toFixed(2) : -1, chay: s ? !s.paused : false, file: s ? decodeURIComponent((s.currentSrc || s.src || (s.querySelector('source') || {}).src || '').split('/').pop()) : '' } })()`);
+const soVideo = () => ev(`['Vd_mo_dau','Vd_sau5','Vd_sau10','Vd_sau15','Vd_sau20'].map(n => ${SC}.getObjects(n).length).reduce((a, b) => a + b, 0)`);
+const nhacVol = () => ev(`(() => { const m = window.__g.getSoundManager().getMusicOnChannel(1); return m ? +m.getVolume().toFixed(2) : null })()`);
+const tua = (n, conLai = 0.6) => ev(`(() => { const s = ${SC}.getObjects('${n}')[0]._renderer._getHTMLVideoElementSource(); s.currentTime = s.duration - ${conLai}; return 1 })()`);
+const choVideo = async n => { for (let i = 0; i < 40; i++) { const v = await vd(n); if (v && v.chay && v.t > 0.3 && v.w === 1280) return v; await sleep(250); } return vd(n); };
+await sleep(1500);
+
+console.log('== 1. Lần đầu bấm CHƠI: chiếu video mở đầu');
+await datLuu({ MoKhoa: 1, AmLuongNhac: 40 });
+await ev(`window.__g.getSceneStack().replace('Menu', true)`); await sleep(2500);
+ok('Menu đọc âm lượng nhạc 40', (await GN('AmLuongNhac')) === 40);
+let p = await tam('NutPlay'); await click(p[0], p[1]);
+ok('CHƠI -> cảnh truyện mo_dau', (await choScene('CotTruyen')) && (await GSt('PhanTruyen')) === 'mo_dau');
+let v = await choVideo('Vd_mo_dau');
+ok('chỉ có 1 video, đúng file truyen_mo_dau.mp4', (await soVideo()) === 1 && v.file === 'truyen_mo_dau.mp4', JSON.stringify(v));
+ok('video phủ kín màn hình, trên mọi thứ (z 15), dưới nút BỎ QUA', v.x === 0 && v.y === 0 && v.w === 1280 && v.h === 720 && v.z === 15 && (await ev(`${SC}.getObjects('NutBoQua')[0].getZOrder()`)) > 15);
+ok('video đang chạy, dài ~34 giây', v.chay && Math.abs(v.dur - 33.9) < 0.5, v.t + ' / ' + v.dur);
+ok('tiếng video = thanh Nhạc nền (40%)', v.vol === 0.4, v.vol);
+ok('nhạc nền im trong lúc chiếu', (await nhacVol()) === 0, await nhacVol());
+ok('không còn khung thoại chữ cũ', (await ev(`['KhungThoai','TxtLoi','TxtAi','KhungCanh','KhungVon'].every(n => !${SC}._objects.containsKey(n))`)) === true);
+await sleep(2500); await shot('1_mo_dau_3s');
+await click(640, 400); await sleep(500); v = await vd('Vd_mo_dau');
+ok('bấm giữa màn hình: video vẫn chạy tiếp', v && v.chay, JSON.stringify(v));
+await tua('Vd_mo_dau'); await sleep(300); await shot('1_mo_dau_cuoi');
+ok('hết video -> Bản đồ làng', await choScene('ChonLevel', 5000));
+ok('ghi nhớ đã xem truyện', (await GN('DaXemTruyen')) === 1 && (await docLuu('DaXemTruyen')) === 1);
+await sleep(800); ok('nhạc nền to lại 40%', (await nhacVol()) === 0.4, await nhacVol());
+
+console.log('== 2. XEM TRUYỆN ở Menu: video chạy lại từ đầu, BỎ QUA về Menu');
+await ev(`window.__g.getSceneStack().replace('Menu', true)`); await sleep(1500);
+p = await tam('NutXemTruyen'); await click(p[0], p[1]);
+ok('XEM TRUYỆN -> cảnh truyện', await choScene('CotTruyen'));
+v = await choVideo('Vd_mo_dau'); ok('video chạy lại từ đầu', v && v.chay && v.t < 3, JSON.stringify(v));
+p = await tam('NutBoQua'); await click(p[0], p[1]);
+ok('BỎ QUA -> Menu', await choScene('Menu'));
+await sleep(600); ok('nhạc nền to lại', (await nhacVol()) === 0.4, await nhacVol());
+await ev(`window.__g.getSceneStack().replace('CotTruyen', true)`); await sleep(100);
+await ev(`window.__g.getSceneStack().replace('Menu', true)`); await sleep(1200);
+
+console.log('== 3. Thắng lần đầu màn 5, 10, 15: video chốt chặng rồi quay lại bảng thắng');
+const DUR = { 5: 26.7, 10: 24.7, 15: 32.8 };
+for (const lv of [5, 10, 15]) {
+  const sao = [0]; for (let i = 1; i < lv; i++) sao.push(3); sao.push(0);
+  await tien(lv, sao); await vao('Level' + lv, lv); await sleep(800); await dahieu(); await giai();
+  ok(`màn ${lv}: thắng lần đầu -> video sau${lv}`, (await choScene('CotTruyen')) && (await GSt('PhanTruyen')) === 'sau' + lv);
+  v = await choVideo('Vd_sau' + lv);
+  ok(`  đúng file truyen_sau${lv}.mp4, đang chạy, dài ~${DUR[lv]} giây`, (await soVideo()) === 1 && v.file === `truyen_sau${lv}.mp4` && v.chay && Math.abs(v.dur - DUR[lv]) < 0.5, JSON.stringify(v));
+  ok('  nhạc màn im', (await nhacVol()) === 0, await nhacVol());
+  await sleep(2000); await shot(`3_sau${lv}`);
+  if (lv === 10) { p = await tam('NutBoQua'); await click(p[0], p[1]); } else await tua('Vd_sau' + lv);
+  ok(`  ${lv === 10 ? 'BỎ QUA' : 'hết video'} -> quay lại bảng thắng màn ${lv}`, (await choScene('Level' + lv, 5000)) && (await V('TrangThaiGame')) === 'thang', 'sao ' + await SaoL(lv));
+  await sleep(800); ok('  nhạc màn to lại', (await nhacVol()) === 0.4, await nhacVol());
+}
+await vao('Level5', 5); await sleep(800); await dahieu(); await giai(); await sleep(2500);
+ok('thắng lại màn 5: không chiếu video nữa', (await tenScene()) === 'Level5' && (await V('TrangThaiGame')) === 'thang');
+
+console.log('== 4. Màn 20: video quảng trường rồi màn hình cuối game');
+await tien(20, [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 0]); await vao('Level20', 20); await sleep(800); await dahieu(); await giai();
+ok('thắng lần đầu màn 20 -> video sau20', (await choScene('CotTruyen')) && (await GSt('PhanTruyen')) === 'sau20');
+v = await choVideo('Vd_sau20'); ok('  đúng file, dài ~40 giây', v.file === 'truyen_sau20.mp4' && Math.abs(v.dur - 40) < 0.5, JSON.stringify(v));
+ok('  màn hình cuối chưa hiện khi đang chiếu', (await hien('TxtHoanThanh')) === 0 && (await hien('NvDom')) === 0);
+await sleep(1500); await shot('4_sau20'); await tua('Vd_sau20'); await sleep(1500);
+ok('hết video -> màn hình cuối: chữ hoàn thành, Đóm, Chập, CHỌN MÀN', (await soVideo()) === 0 && (await hien('TxtHoanThanh')) === 1 && (await hien('NvDom')) === 1 && (await hien('NvChap')) === 1 && (await hien('NutChonMan')) === 1 && (await hien('NutBoQua')) === 0);
+ok('tổng sao đúng', (await txt('TxtTongSao')) === `Tổng số sao: ${56 + await SaoL(20)}/60`, await txt('TxtTongSao'));
+ok('nhạc to lại', (await nhacVol()) === 0.4, await nhacVol());
+await shot('4_ket'); p = await tam('NutChonMan'); await click(p[0], p[1]); ok('CHỌN MÀN -> bản đồ', await choScene('ChonLevel'));
+
+console.log(soSai ? `CÓ ${soSai} MỤC SAI` : 'TẤT CẢ ĐẠT');
+console.log('ERRORS', JSON.stringify(errors.slice(0, 8)));
+ch.kill(); srv.close(); process.exit(0);

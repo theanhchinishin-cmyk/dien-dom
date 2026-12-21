@@ -73,7 +73,8 @@ def doc_o(s):
 
 # Khay đồ ghi trong từng trang Lv của Excel (dòng "Khay")
 KHAY = {1: {'day_thang': 1}, 2: {'day_thang': 1}, 3: {},
-        4: {'day_goc': 3, 'day_thang': 2, 'pin': 1}, 5: {'day_goc': 99, 'day_thang': 99},   # màn 5: băng chuyền chạy mãi, không hết đồ
+        4: {'day_goc': 3, 'pin': 1},   # đợt 36: bỏ 2 dây thẳng, người chơi gỡ 2 dây thẳng lắp bậy rồi lắp lại vào đúng chỗ (như màn 3, 19, 20)
+        5: {'day_goc': 99, 'day_thang': 99},   # màn 5: băng chuyền chạy mãi, không hết đồ
         6: {'day_goc': 6, 'day_thang': 1, 'pin': 1, 'congtac': 1}, 7: {'day_goc': 6, 'day_thang': 1, 'pin': 1, 'congtac': 1},
         8: {'day_goc': 1, 'day_thang': 1}, 9: {'day_goc': 6, 'day_thang': 2, 'diot': 1, 'congtac': 1},
         10: {'day_goc': 5, 'day_thang': 2, 'diot': 1, 'congtac': 1}, 11: {'day_goc': 2, 'day_thang': 2, 'pin': 1, 'congtac': 1, 'diot': 1},
@@ -85,7 +86,7 @@ MOI = {3: 'kim', 6: 'congtac', 7: 'led', 9: 'diot'}                 # dụng c�
 THE = {11: 'nguon', 12: 'congtac', 13: 'diot', 14: 'led'}           # thẻ "… trên bản vẽ" khi vật đổi thành kí hiệu
 SO_DO = {12: 'hien', 13: 'nho', 14: 'nhoe'}                          # sơ đồ kí hiệu: luôn hiện / hiện 3 giây rồi ẩn / có ô nhòe
 NHOE = {14: [(1, 0), (3, 3)]}                                        # ô nhòe trên sơ đồ (cột, hàng trong mạch): B1, D4
-DUNG_CHO = {12: ['pin', 'congtac', 'diot']}
+DUNG_CHO = {}   # đợt 37: bỏ luật màn 12 phải đặt pin, công tắc, điốt đúng ô như sơ đồ; mạch đúng về điện là thắng
 # Đợt 26 (Excel Final):
 KHONG_XOAY = {1: 'Màn này dây tự xoay đúng khi thả, chưa cần xoay đâu', 5: 'Màn này không xoay được, cậu chộp đúng hình dây trên băng chuyền nhé'}
 BANG_CHUYEN = {5, 10, 15}                                            # khay thành băng chuyền dọc, đồ chạy vòng
@@ -98,39 +99,39 @@ O_XAM_THEM = {}                                          # đợt 28: bỏ ô x�
 # Lời thoại tạm (theo giọng nhóm)
 LOI = {
     1: dict(GoiY1='',
-            SoTayTieuDe='Mạch kín', SoTayNoiDung='Dòng điện chỉ chạy khi mạch nối thành một vòng kín'),
+            SoTayTieuDe='Mạch kín', SoTayNoiDung='Mạch kín là khi dòng điện chạy được một vòng từ cực + về cực −'),
     2: dict(GoiY1='',
-            SoTayTieuDe='Xoay linh kiện', SoTayNoiDung='Cần xoay dây đúng hướng để dòng điện truyền được'),
+            SoTayTieuDe='Xoay linh kiện', SoTayNoiDung='Cần xoay dây đúng hướng thì các đầu mới nối được vào nhau'),
     3: dict(GoiY1='',
             SoTayTieuDe='Gỡ bằng kìm', SoTayNoiDung='Dây đặt nhầm chỗ thì dùng kìm gỡ ra rồi lắp lại'),
     4: dict(GoiY1='Góc thì phải dùng dây cong, ở giữa còn một dây thừa',
-            SoTayTieuDe='Mạch hở', SoTayNoiDung='Chỉ cần một dây chưa khớp, mạch còn hở là đèn không sáng'),
+            SoTayTieuDe='Mạch hở', SoTayNoiDung='Chỉ cần một dây chưa khớp là mạch hở, đèn không sáng'),
     5: dict(GoiY1='',
             SoTayTieuDe='Hướng của dây', SoTayNoiDung='Dây cong có bốn hướng, phải chọn đúng hướng mới nối được'),
     6: dict(GoiY1='Công tắc không đặt ở góc được, bật công tắc thì đèn mới sáng',
             SoTayTieuDe='Công tắc', SoTayNoiDung='Công tắc bật thì đèn sáng, tắt công tắc thì đèn tắt'),
     7: dict(GoiY1='Dòng điện đi ra từ cực + của pin rồi vào đầu + của đèn LED',
-            SoTayTieuDe='Đèn LED', SoTayNoiDung='Đèn LED chỉ sáng khi dòng điện đi vào đầu + của nó'),
+            SoTayTieuDe='Đèn LED', SoTayNoiDung='Đèn LED phải lắp đúng chiều dòng điện'),
     8: dict(GoiY1='Pin đang ngược chiều, công tắc chưa bật, một góc lắp nhầm dây thẳng',
-            SoTayTieuDe='Tìm lỗi', SoTayNoiDung='Sửa mạch thì xem pin đúng chiều chưa, công tắc bật chưa, dây khớp chưa'),
+            SoTayTieuDe='Tìm lỗi', SoTayNoiDung='Pin lắp ngược chiều thì đèn LED không sáng'),
     9: dict(GoiY1='Dòng điện vào ở đầu trơn, ra ở đầu có vạch của điốt',
-            SoTayTieuDe='Điốt', SoTayNoiDung='Điốt chỉ cho dòng điện đi qua theo một chiều'),
+            SoTayTieuDe='Điốt', SoTayNoiDung='Lắp điốt đúng chiều thì đèn mới sáng'),
     10: dict(GoiY1='Một điốt đang ngược chiều, một góc lắp nhầm dây thẳng',
-             SoTayTieuDe='Chiều dòng điện', SoTayNoiDung='Dòng điện đi từ cực dương của pin, qua mạch rồi về cực âm'),
+             SoTayTieuDe='Chiều dòng điện', SoTayNoiDung='Điốt phải xoay xuôi theo chiều dòng điện, từ cực + về cực −'),
     11: dict(GoiY1='Góc bên trái đang lắp nhầm dây thẳng',
              GiaiThich='Trên bản vẽ, pin là hai vạch, vạch dài là cực +, vạch ngắn là cực −',
-             SoTayTieuDe='Kí hiệu nguồn', SoTayNoiDung='Trên bản vẽ, nguồn điện là hai vạch, vạch dài là cực +, vạch ngắn là cực −'),
+             SoTayTieuDe='Kí hiệu nguồn', SoTayNoiDung='Kí hiệu pin có vạch dài là cực +, vạch ngắn là cực −'),
     12: dict(GoiY1='Công tắc đang mở, góc trên cũng lắp nhầm dây thẳng',
              GiaiThich='Đây là công tắc trên bản vẽ, đoạn gập lên là đang mở',
-             SoTayTieuDe='Kí hiệu công tắc', SoTayNoiDung='Công tắc vẽ bằng đoạn dây có chỗ gập lên, gập lên là mở, nằm thẳng là đóng'),
+             SoTayTieuDe='Kí hiệu công tắc', SoTayNoiDung='Trên bản vẽ, đoạn dây có chỗ gập lên là công tắc đang mở'),
     13: dict(GoiY1='Điốt đang ngược chiều, góc trên có dây thẳng và còn một dây thừa',
              GiaiThich='Trên bản vẽ, mũi tam giác của điốt chỉ chiều dòng điện',
-             SoTayTieuDe='Kí hiệu điốt', SoTayNoiDung='Điốt vẽ bằng tam giác chạm vào một vạch, mũi tam giác chỉ chiều dòng điện'),
+             SoTayTieuDe='Kí hiệu điốt', SoTayNoiDung='Kí hiệu điốt là tam giác chạm vào một vạch, mũi tam giác chỉ chiều dòng điện'),
     14: dict(GoiY1='Hai điốt bên phải đều chỉ xuống, dòng điện chạy theo chiều kim đồng hồ',
              GiaiThich='Trên bản vẽ, đèn LED giống điốt nhưng có thêm hai mũi tên tỏa ra',
-             SoTayTieuDe='Kí hiệu đèn LED', SoTayNoiDung='Đèn LED vẽ như điốt, có thêm hai mũi tên nhỏ chỉ ra ngoài'),
+             SoTayTieuDe='Kí hiệu đèn LED', SoTayNoiDung='Kí hiệu đèn LED giống điốt, có thêm hai mũi tên nhỏ chỉ ra ngoài'),
     15: dict(GoiY1='',
-             SoTayTieuDe='Đọc bản vẽ', SoTayNoiDung='Cậu đã tự đọc và sửa được một mạch vẽ toàn bằng kí hiệu'),
+             SoTayTieuDe='Đọc bản vẽ', SoTayNoiDung='Đọc được kí hiệu là sửa được mạch trên bản vẽ'),
     # Chặng 4 (màn 16-20): bảng 8×5, toàn kí hiệu, không sơ đồ, không gợi ý
     16: dict(GoiY1='',
              SoTayTieuDe='Mạch dài', SoTayNoiDung='Mạch dài vòng qua ô cấm vẫn chỉ cần một vòng kín'),
@@ -143,6 +144,25 @@ LOI = {
     20: dict(GoiY1='',
              SoTayTieuDe='Dòng điện đi một vòng', SoTayNoiDung='Dòng điện ra từ cực + qua mọi đèn rồi mới về cực −'),
 }
+
+# Đợt 37: đếm linh kiện (trừ pin) nằm trên vòng mạch của đáp án, đi dây từ cực + của pin về cực −.
+# Mạch người chơi sáng mà có ít linh kiện hơn số này (vd màn 10 lắp dây thay một điốt) thì Đóm báo THIEU.
+CANH = {'day_thang': ('trai phai', 'tren duoi'), 'den': ('tren duoi', 'trai phai'), 'congtac': ('trai phai', 'tren duoi'),
+        'day_goc': ('duoi phai', 'duoi trai', 'tren trai', 'tren phai')}
+CUC = ('tren', 'phai', 'duoi', 'trai')
+DOI = {'tren': 'duoi', 'duoi': 'tren', 'trai': 'phai', 'phai': 'trai'}
+DI = {'tren': (0, -1), 'duoi': (0, 1), 'trai': (-1, 0), 'phai': (1, 0)}
+def tren_vong(dap):
+    o = {(v[1], v[2]): (v[0], v[3]) for v in dap}
+    (c0, h0), (_, hp) = next((k, v) for k, v in o.items() if v[0] == 'pin')
+    ra = CUC[hp]; c, h, vao = c0 + DI[ra][0], h0 + DI[ra][1], DOI[ra]
+    dem = collections.Counter()
+    while (c, h) != (c0, h0):
+        l, hg = o[(c, h)]
+        canh = CANH[l][hg] if l in CANH else ('tren duoi', 'trai phai')[hg % 2]
+        if l in ('den', 'led', 'diot', 'congtac'): dem[l] += 1
+        ra = [x for x in canh.split() if x != vao][0]; c, h, vao = c + DI[ra][0], h + DI[ra][1], DOI[ra]
+    return dict(sorted(dem.items()))
 
 g = doc_luoi()
 THOI_GIAN = doc_thoi_gian()
@@ -166,8 +186,11 @@ for lv in range(1, 21):
         elif a:
             giai.append((a[0], c, h, a[1]))
     cosan += [('o_khoa', c + oc, h + oh, 0) for c, h in O_XAM_THEM.get(lv, [])]
+    cao = max(h for _, h in da) + 1
+    # Đợt 37: mọi ô ngoài khung mạch của Excel (3×3, 5×4, 5×5) thành ô cấm (dấu X), người chơi chỉ lắp được trong khung
+    cosan += [('o_khoa', c, h, 0) for h in range(5) for c in range(8) if not (oc <= c < oc + rong and oh <= h < oh + cao)]
     m = dict(LOI[lv])
-    m.update(CoSan=cosan, LoiGiai=giai, DapAn=dap, Khay=KHAY[lv], Luoi='%d×%d' % (rong, max(h for _, h in da) + 1))
+    m.update(CoSan=cosan, LoiGiai=giai, DapAn=dap, Khay=KHAY[lv], Luoi='%d×%d' % (rong, cao), Can=tren_vong(dap))
     them = sorted({v[0] for v in cosan if 'sua' in v[4:]} - set(KHAY[lv]))
     if them and lv >= 3: m['KhayThem'] = them   # màn 1, 2 chưa có kìm, không gỡ được nên khay không cần ô ×0
     if lv in MOI: m['Moi'] = MOI[lv]
@@ -184,7 +207,7 @@ for lv in range(1, 21):
     if lv in DEM_NGUOC: m['DemNguoc'] = True
     if lv in DUNG_HET: m['DungHet'] = DUNG_HET[lv]
     if lv in THE_GIOI_THIEU: m['TheGioiThieu'] = THE_GIOI_THIEU[lv]
-    m['SoTayNoiDung'] = m['SoTayNoiDung'].replace('cực −', 'cực\u00a0−').replace('cực +', 'cực\u00a0+')   # không tách dòng giữa 'cực' và dấu
+    # đợt 36: dấu cách không ngắt dòng (giữa 'cực' và dấu, hai chữ cuối câu) chuyển sang tools/ap_loi_thoai.py
     MAN[lv] = m
 
 DAU = '''# Bộ 20 màn theo file Excel "15-Level-Điện-Đóm.xlsx" (màn 1-15, 18/11) và "20-Level-Điện-Đóm.xlsx" (màn 16-20, 24/11) của nhóm. File này do tools/excel_15_level.py viết ra;
@@ -200,7 +223,8 @@ DAU = '''# Bộ 20 màn theo file Excel "15-Level-Điện-Đóm.xlsx" (màn 1-15
 # Mỗi vật: (loại, cột, hàng, hướng[, 'sua' | 'mo'])  'sua' = vật lỗi người chơi được gỡ / xoay; 'mo' = công tắc đang tắt.
 # CoSan = vật có sẵn lúc vào màn; LoiGiai = vật cần lắp / sửa cho đúng; DapAn = cả mạch đúng (dùng cho sơ đồ và tự xoay ở màn 1).
 # Khác: Moi = dụng cụ mới; BienKiHieu/The = vật đổi thành kí hiệu và thẻ giải thích; SoDo = sơ đồ (hien / nho / nhoe);
-#   Nhoe = ô nhòe trên sơ đồ; DungCho = linh kiện phải đặt đúng ô như sơ đồ; TuXoay = dây tự xoay đúng khi thả (màn 1).
+#   Nhoe = ô nhòe trên sơ đồ; TuXoay = dây tự xoay đúng khi thả (màn 1).
+#   Can = số linh kiện phải nằm trên vòng mạch (đợt 37). Ô ngoài khung mạch (Luoi) là ô cấm o_khoa (đợt 37).
 
 T, G = 'day_thang', 'day_goc'
 
@@ -210,17 +234,16 @@ T, G = 'day_thang', 'day_goc'
 DUOI = '''
 # Câu Đóm nói khi bấm Kiểm tra (theo mã KetQua). Mã nào không có ở đây thì giữ câu cũ trong game.
 BAO_LOI = {   # đợt 31: câu nào cũng nói thêm vì sao (NGUOC_PIN, NGUOC_DAY, KHAY_CON ghép tên món nên đặt thẳng trong game)
-    'TRONG': 'Bảng còn trống nên chưa có mạch để kiểm tra, cậu kéo đồ từ khay lên nhé',
-    'E1': 'Mạch còn hở ở ô viền đỏ nên dòng điện chưa chạy hết vòng, cậu nối dây cho khớp nhé',
-    'E3': 'Chập mạch rồi, dòng điện chạy thẳng về pin mà không qua đèn nào, cậu nối đèn vào vòng mạch nhé',
-    'E4': 'Dòng điện đang vào đầu − của đèn LED nên đèn không sáng, cậu xoay lại cho đúng chiều nhé',
-    'DIOT_NGUOC': 'Điốt chỉ cho dòng điện đi một chiều mà đang bị ngược, cậu xoay lại cho đúng chiều nhé',
-    'E8': 'Chưa có pin thì không có nguồn điện cho đèn, cậu lắp pin vào trước nhé',
+    'TRONG': 'Cậu chưa lắp món nào, kéo đồ từ khay lên bảng trước nhé',
+    'E1': 'Mạch còn hở ở ô viền đỏ, cậu nối dây cho khớp nhé',
+    'E3': 'Chập mạch rồi, điện chạy về pin mà không qua đèn, cậu nối đèn vào nhé',
+    'E4': 'Đèn LED đang ngược chiều nên không sáng, cậu xoay lại nhé',
+    'DIOT_NGUOC': 'Điốt đang ngược chiều nên điện không qua được, cậu xoay lại nhé',
+    'E8': 'Chưa có pin thì đèn không có điện, cậu lắp pin vào trước nhé',
     'SW_OFF': 'Công tắc đang tắt nên mạch bị ngắt, cậu chạm vào để bật nhé',   # màn 12 trở đi (kí hiệu): câu "đang mở ... để đóng" đặt trong game
     'THUA_NGUON': 'Mạch chỉ cần một viên pin, pin thứ hai là thừa, cậu lấy bớt ra nhé',
-    'SAI_SO_DO': 'Đèn sáng rồi nhưng chưa giống sơ đồ, thợ điện phải lắp đúng bản vẽ, cậu đặt lại nhé',
-    'DEN_NGOAI': 'Đèn ở ô viền đỏ nằm ngoài vòng mạch nên không có dòng điện đi qua, cậu nối nó vào nhé',
-    'CT_NGOAI': 'Công tắc ở ô viền đỏ nằm ngoài vòng mạch nên không bật tắt được đèn, cậu nối nó vào nhé',
+    'DEN_NGOAI': 'Đèn ở ô viền đỏ nằm ngoài vòng mạch, cậu nối nó vào nhé',
+    'CT_NGOAI': 'Công tắc ở ô viền đỏ nằm ngoài vòng mạch, cậu nối nó vào nhé',
     'DEN_KHAY': 'Khay còn đèn chưa lắp, màn này đèn nào cũng phải sáng, cậu lắp nốt nhé',
 }
 
@@ -234,6 +257,7 @@ SO_TAY = [
                  (3, 'Dây đặt nhầm chỗ thì dùng kìm gỡ ra rồi lắp lại'),
                  (4, 'Chỉ cần một dây chưa khớp là mạch hở, đèn không sáng'),
                  (5, 'Dây cong có bốn hướng, phải chọn đúng hướng mới nối được'),
+                 (15, 'Đọc được kí hiệu là sửa được mạch trên bản vẽ'),   # đợt 36: màn 15 có ghi chú thật trong Sổ tay
                  (16, 'Mạch dài vòng qua ô cấm vẫn chỉ cần một vòng kín')]),
     dict(Ma='den', Ten='Bóng đèn', MoKhoa=1, KiHieu=0, HinhThat='den_1', HinhKiHieu='',
          MoTa='Bóng đèn sáng khi có dòng điện chạy qua, lắp xuôi hay ngược đều được',
@@ -258,7 +282,7 @@ SO_TAY = [
     dict(Ma='diot', Ten='Điốt', MoKhoa=8, KiHieu=13, HinhThat='diot_1', HinhKiHieu='diot_kh_1',
          MoTa='Điốt chỉ cho dòng điện đi một chiều, vào ở đầu trơn, ra ở đầu có vạch',
          GhiChu=[(9, 'Lắp điốt đúng chiều thì đèn mới sáng'),
-                 (10, 'Dòng điện đi ra từ cực + nên điốt phải xoay theo chiều đó'),
+                 (10, 'Điốt phải xoay xuôi theo chiều dòng điện, từ cực + về cực −'),
                  (13, 'Kí hiệu điốt là tam giác chạm vào một vạch, mũi tam giác chỉ chiều dòng điện'),
                  (18, 'Nhiều điốt nối tiếp thì cái nào cũng phải đúng chiều')]),
 ]

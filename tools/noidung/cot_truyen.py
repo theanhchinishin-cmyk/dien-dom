@@ -3,7 +3,8 @@
 #
 # TEN_NHA: tên màn = tên ngôi nhà trên Bản đồ làng (game hiện "Màn N: <tên nhà>").
 # LOI_DOM: câu Đóm nói khi vào màn và khi qua màn (bấm KIỂM TRA đúng).
-# TRUYEN:  các đoạn truyện ở scene CotTruyen. Mỗi đoạn là một danh sách khung, mỗi lần bấm chuột sang một khung:
+# TRUYEN:  lời thoại gốc của các đoạn truyện. Từ đợt 35 (19/12) game chiếu video của nhóm thay cho các khung chữ này
+#          (assets/video/truyen_*.mp4), nên TRUYEN chỉ để tham khảo, ap_loi_thoai.py không ghi vào game nữa. Cách ghi cũ:
 #   Ai     tên người nói hiện trên khung thoại ('' = lời dẫn, không có tên)
 #   Cau    câu nói, hiện dần từng chữ
 #   TaCanh lời tả cảnh (chữ nghiêng phía trên khung thoại, '' = không có)
@@ -43,19 +44,19 @@ LOI_DOM = {   # màn: (khi vào màn, khi qua màn)
     3: ('Dây bị tráo, dùng kìm gỡ rồi lắp lại!', 'Cứu được trà sữa rồi!'),
     4: ('Gỡ dây lắp bậy, lắp hết khay nhé!', 'Ai giấu pin nhỉ? Đáng ngờ...'),
     5: ('Chộp đúng hình dây, không xoay được!', 'Ơ, cái gì vừa vụt qua?!'),
-    6: ('Lắp hết khay rồi bật công tắc nhé!', 'Công tắc đóng là mạch kín!'),
+    6: ('Lắp hết khay rồi bật công tắc nhé!', 'Bật công tắc là mạch kín rồi!'),
     7: ('LED chỉ sáng khi đúng chiều đấy!', 'Nhóm nhảy quẩy lại rồi!'),
     8: ('Lò sắp nguội! Sửa 3 chỗ thật nhanh!', 'Bánh mì nóng hổi cho cậu!'),
     9: ('Điốt như cửa chỉ mở một chiều!', 'Vào đầu trơn, ra đầu vạch!'),
     10: ('Chập chiếm trạm! Lắp cả điốt, công tắc!', 'Nó cướp Sổ tay chạy mất!'),
-    11: ('Thợ điện vẽ pin bằng ký hiệu, thả thử!', 'Vạch dài +, vạch ngắn −!'),
+    11: ('Thợ điện vẽ pin bằng kí hiệu, thả thử!', 'Vạch dài +, vạch ngắn −!'),
     12: ('Nhìn sơ đồ rồi lắp theo nhé!', 'Chuẩn bài, 10 điểm!'),
     13: ('Lắp theo sơ đồ tiếp, nhớ nhanh nhé!', 'Trí nhớ siêu đỉnh!'),
-    14: ('Sơ đồ nhòe 2 chỗ, đoán thử xem!', 'Mũi tên LED chỉ chiều điện!'),
+    14: ('Sơ đồ nhòe 2 chỗ, đoán thử xem!', 'Mũi tam giác chỉ chiều dòng điện!'),
     15: ('Xưởng ông Vôn đây! Chộp đúng món nhé!', 'Hình như có ai đang run...'),
     16: ('Mạch dài, nhớ lắp cả điốt nhé!', 'Còn 4 nhà nữa thôi!'),
     17: ('Có món lắp ngược, sửa rồi nối hết dây!', 'Thoát mê cung rồi!'),
-    18: ('Nhiều điốt, xem kỹ chiều dòng điện!', 'Điốt nào cũng đúng chiều!'),
+    18: ('Nhiều điốt, xem kĩ chiều dòng điện!', 'Điốt nào cũng đúng chiều!'),
     19: ('Thiếu một LED, có dây đặt nhầm!', 'LED sáng mà dịu ghê!'),
     20: ('Màn cuối! Sửa xong là cả làng sáng!', 'Cả làng sáng rồi!'),
 }
@@ -135,6 +136,6 @@ TRUYEN = {
 }
 
 KET_THUC = {
-    'Chu': 'Hoàn thành! Cậu đã thắp sáng cả Làng Đom Đóm.',
+    'Chu': 'Hoàn thành! Cậu đã thắp sáng cả Làng Đom Đóm',   # đợt 36: bỏ dấu chấm cuối câu
     'ChoiLai': 'Chơi lại để lấy đủ sao',
 }
