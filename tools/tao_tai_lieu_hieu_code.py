@@ -365,7 +365,6 @@ A('''<section id="p3"><h2>Phần 3. Dữ liệu: game "nhớ" những gì</h2>
 <li><code>Khay</code>: số đồ của từng loại trong khay (vd <code>Khay.day_thang = 1</code>)</li>
 <li><code>DapAn</code>: đáp án (loại, cột, hàng, hướng từng ô) — chỉ dùng cho phím test và màn 1 tự xoay</li>
 <li><code>Can</code>: số đèn / LED / điốt / công tắc phải có trên vòng mạch (đợt 37)</li>
-<li><code>DungHet</code>: luật dùng khay ("tat_ca" phải dùng hết, "linh_kien" phải dùng hết linh kiện)</li>
 <li><code>ThoiGian</code>: số giây để giữ ★2 · <code>CoKim</code>, <code>KhongXoay</code>, <code>TuXoay</code>, <code>BangChuyen</code>, <code>SoDo</code>…: luật riêng của màn</li>
 <li><code>SoTayNoiDung</code>, <code>TrangSoTay</code>: điều học được, trang Sổ tay mở ra</li></ul></li></ul>
 <b>DungCu</b>: tên từng món (<code>Ten</code>, <code>TenThuong</code>), hình kí hiệu, màn bắt đầu vẽ bằng kí hiệu · <b>ThuTuKhay</b>: thứ tự các loại trong khay · <b>Sao</b>: số sao từng màn · <b>MoKhoa</b>: màn cao nhất đã mở.</div>
@@ -415,10 +414,9 @@ A('''<section id="p4"><h2>Phần 4. Các luồng chính (có sơ đồ)</h2>
 <tr><td>9</td><td>DEN_NGOAI / CT_NGOAI</td><td>đèn / công tắc có sẵn nằm ngoài vòng mạch</td><td>có</td></tr>
 <tr><td>10</td><td>DEN_KHAY</td><td>khay còn đèn chưa lắp</td><td>có</td></tr>
 <tr><td>11</td><td>THIEU</td><td>trên vòng mạch ít linh kiện hơn yêu cầu <code>Can</code> (vd lắp dây thay điốt)</td><td>có</td></tr>
-<tr><td>12</td><td>KHAY_CON</td><td>màn bắt dùng hết đồ mà khay còn</td><td>có</td></tr>
-<tr><td>13</td><td><b>OK</b></td><td>không có lỗi nào → thắng</td><td>—</td></tr>
+<tr><td>12</td><td><b>OK</b></td><td>không có lỗi nào → thắng</td><td>—</td></tr>
 <tr><td>đè lên tất cả</td><td>TRONG</td><td>người chơi chưa lắp món nào</td><td><b>không</b></td></tr></table>
-<p><b>Vì sao chấm theo dòng điện chứ không so đáp án?</b> Một mạch có thể nối theo nhiều đường mà vẫn đúng về điện. So đáp án sẽ bắt sai học sinh làm đúng. Đi theo dòng điện thì đúng với bài học Vật lí lớp 7 (dòng điện đi từ cực + qua các món về cực −).</p>
+<p><b>Vì sao chấm theo dòng điện chứ không so đáp án?</b> Một mạch có thể nối theo nhiều đường mà vẫn đúng về điện. So đáp án sẽ bắt sai học sinh làm đúng. Đi theo dòng điện thì đúng với bài học Vật lí lớp 7 (dòng điện đi từ cực + qua các món về cực −). Vì vậy game cũng không bắt dùng hết đồ trong khay (bỏ từ đợt 39): đồ thừa để lại khay cũng được, còn linh kiện bài học cần thì đã có luật THIEU giữ.</p>
 
 <h3>4.5 Gợi ý: "Đóm đi theo dòng điện" (đợt 38)</h3>
 <div class="flow"><div class="b xanh">Bấm GỢI Ý → <code>YeuCauKiemTra = 1</code> và <code>CheDoGoiY = 1</code></div><div class="mt">↓</div>

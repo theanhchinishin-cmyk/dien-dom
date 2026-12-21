@@ -92,7 +92,6 @@ KHONG_XOAY = {1: 'Màn này dây tự xoay đúng khi thả, chưa cần xoay đ
 BANG_CHUYEN = {5, 10, 15}                                            # khay thành băng chuyền dọc, đồ chạy vòng
 DO_BANG_5 = [('day_goc', 3), ('day_thang', 1), ('day_goc', 0), ('day_goc', 1), ('day_thang', 0), ('day_goc', 2)] * 2   # màn 5: dây quay sẵn hướng; thứ tự này để hai món liền nhau không chạm nét, khỏi trông như dính thành một hình
 DEM_NGUOC = {8}                                                      # đồng hồ đếm ngược hiện trên màn hình
-DUNG_HET = {**{n: 'tat_ca' for n in (1, 2, 3, 4, 6, 17, 18, 19, 20)}, **{n: 'linh_kien' for n in range(7, 17)}}   # màn 5 không xét
 THE_GIOI_THIEU = {3: 'gt_kim', 6: 'gt_congtac', 7: 'gt_led', 9: 'gt_diot'}
 O_XAM_THEM = {}                                          # đợt 28: bỏ ô xám giữa màn 1, 5/8 người chơi thử tưởng đó là ô cần lắp                          # màn phải đặt linh kiện đúng ô như sơ đồ
 
@@ -205,7 +204,6 @@ for lv in range(1, 21):
     if lv in BANG_CHUYEN: m['BangChuyen'] = True
     if lv == 5: m['DoBang'] = DO_BANG_5
     if lv in DEM_NGUOC: m['DemNguoc'] = True
-    if lv in DUNG_HET: m['DungHet'] = DUNG_HET[lv]
     if lv in THE_GIOI_THIEU: m['TheGioiThieu'] = THE_GIOI_THIEU[lv]
     # đợt 36: dấu cách không ngắt dòng (giữa 'cực' và dấu, hai chữ cuối câu) chuyển sang tools/ap_loi_thoai.py
     MAN[lv] = m
@@ -233,7 +231,7 @@ T, G = 'day_thang', 'day_goc'
 # Phần sau MAN (báo lỗi, Sổ tay, câu chung, câu hỏi trắc nghiệm) viết tay ở đây cho gọn một chỗ.
 DUOI = '''
 # Câu Đóm nói khi bấm Kiểm tra (theo mã KetQua). Mã nào không có ở đây thì giữ câu cũ trong game.
-BAO_LOI = {   # đợt 31: câu nào cũng nói thêm vì sao (NGUOC_PIN, NGUOC_DAY, KHAY_CON ghép tên món nên đặt thẳng trong game)
+BAO_LOI = {   # đợt 31: câu nào cũng nói thêm vì sao (NGUOC_PIN, NGUOC_DAY ghép tên món nên đặt thẳng trong game)
     'TRONG': 'Cậu chưa lắp món nào, kéo đồ từ khay lên bảng trước nhé',
     'E1': 'Mạch còn hở ở ô viền đỏ, cậu nối dây cho khớp nhé',
     'E3': 'Chập mạch rồi, điện chạy về pin mà không qua đèn, cậu nối đèn vào nhé',

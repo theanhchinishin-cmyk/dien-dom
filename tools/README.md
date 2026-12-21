@@ -18,7 +18,7 @@ Trước khi sửa, chép `Đóm.json` vào `_x/sao_luu/`.
 | `dong_goi_zip.py` | Đóng gói `../Dien_Dom_game.zip` (game và mọi file game dùng) để gửi nhóm | không |
 | `xem_event.py`, `dung_layout.py` | Xem nhanh event, bố cục một scene khi dò lỗi | không |
 
-`da_chay/`: script của từng đợt sửa (đợt 1 đến 38), xuất / nhập file Word lời thoại, điền Worksheet. Mỗi script đã chạy đúng một lần.
+`da_chay/`: script của từng đợt sửa (đợt 1 đến 39), xuất / nhập file Word lời thoại, điền Worksheet. Mỗi script đã chạy đúng một lần.
 Giữ lại để tra cứu, **không chạy lại**: nhiều script sẽ tạo trùng hoặc ghi đè phần đã sửa sau đó. `da_chay/noidung_cu/` là dữ liệu lời thoại trước đợt 10.
 
 ## Sửa màn chơi và lời thoại

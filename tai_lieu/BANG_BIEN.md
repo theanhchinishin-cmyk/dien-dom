@@ -45,7 +45,6 @@ Object trên bảng mạch: LinhKien = mọi vật đặt trên bảng; OKhay = 
 | BangVoTan | 1 = băng chở dây chạy mãi (màn 5) |
 | CoKim | 1 = màn có kìm |
 | KhongXoay | khác rỗng = màn không xoay được, chứa câu Đóm giải thích |
-| DungHet | luật dùng khay: "tat_ca" hoặc "linh_kien" |
 | SoDoKieu | màn có sơ đồ: "hien", "nho", "nhoe" (rỗng = không có) |
 | ThoiGianChoi | số giây đã chơi |
 | ThoiGianMuc | thắng trong số giây này thì được ★2; thanh thời gian trên cùng dài theo phần còn lại |
@@ -110,7 +109,7 @@ Object trên bảng mạch: LinhKien = mọi vật đặt trên bảng; OKhay = 
 | CongTacMo | 1 = có công tắc đang tắt trên vòng mạch |
 | KetQua | mã kết quả (xem BẢNG MÃ KẾT QUẢ) |
 | OLoiCot, OLoiHang | ô nháy đỏ (-1 = không có) |
-| TenConLai | tên món khay còn thiếu (KHAY_CON), hoặc câu cần mấy món / đang có mấy món trên vòng mạch (THIEU, đợt 37) |
+| TenConLai | câu cần mấy món / đang có mấy món trên vòng mạch (THIEU, đợt 37) |
 | DemKhay, DemDat | biến đếm khi xét khay |
 
 ## Biến của màn chơi: Đóm, gợi ý, sao
